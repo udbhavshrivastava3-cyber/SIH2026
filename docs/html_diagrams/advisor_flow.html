@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Advisor Flow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="canvas" style="width:1500px;height:1300px">
+
+  <div class="titlebar" style="left:40px;top:30px;width:1420px">
+    <div class="accent"></div>
+    <div style="padding-left:22px">
+      <div class="kicker">AI Advisor &mdash; Request Flow</div>
+      <h1>Gramin Udyam Mitra</h1>
+      <p>RAG grounding &middot; deterministic tools &middot; structured output &middot; SSE streaming</p>
+    </div>
+  </div>
+
+  <!-- 1. User -->
+  <div class="box b-front" style="left:350px;top:90px;width:800px;height:72px">
+    <div class="bt">User asks a question &mdash; type or voice</div>
+    <div class="chips">
+      <span class="chip">English</span>
+      <span class="chip">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</span>
+      <span class="chip">Hinglish</span>
+    </div>
+  </div>
+
+  <!-- 2. Endpoint -->
+  <div class="box b-white" style="left:400px;top:198px;width:700px;height:52px">
+    <div class="bt" style="font-size:13px">POST /api/v1/advisor/chat &middot; /advisor/chat/stream (SSE)</div>
+    <div class="bs" style="margin-top:2px">slowapi rate limited</div>
+  </div>
+
+  <!-- 3. Context -->
+  <div class="box b-back" style="left:300px;top:288px;width:900px;height:82px">
+    <div class="bt">Assemble grounded context</div>
+    <div class="chips">
+      <span class="chip">business profile</span>
+      <span class="chip">engine financial facts (read-only)</span>
+      <span class="chip">loan readiness</span>
+      <span class="chip">conversation history (last 12)</span>
+    </div>
+  </div>
+
+  <!-- 4. Branch: tool routing + RAG -->
+  <div class="box b-ai" style="left:40px;top:408px;width:680px;height:108px">
+    <div class="bt">Tool routing &mdash; LLM decides (turn 1)</div>
+    <div class="bs">if a what-if / forecast / market / scheme tool is needed, the <b>deterministic tool runs on the backend</b> &mdash; the LLM only chooses, never computes</div>
+  </div>
+  <div class="box b-svc" style="left:780px;top:408px;width:680px;height:108px">
+    <div class="bt">RAG retrieval</div>
+    <div class="bs">embed question &rarr; pgvector cosine KNN (or Python cosine fallback) &rarr; top-3 knowledge chunks + cited sources</div>
+  </div>
+
+  <!-- 5. Prompt -->
+  <div class="box b-back" style="left:200px;top:588px;width:1100px;height:88px">
+    <div class="bt">Build the prompt</div>
+    <div class="chips">
+      <span class="chip">SAFETY RULES &mdash; never recompute &middot; never promise approval</span>
+      <span class="chip">read-only financial facts</span>
+      <span class="chip">RAG extracts [Source: &hellip;]</span>
+      <span class="chip">tool results</span>
+      <span class="chip">injection guard &lt;user_input&gt;</span>
+      <span class="chip">requested language</span>
+    </div>
+  </div>
+
+  <!-- 6. LLM call -->
+  <div class="box b-ai" style="left:330px;top:718px;width:840px;height:76px">
+    <div class="bt">LLM provider call (turn 2) &mdash; structured JSON</div>
+    <div class="chips">
+      <span class="chip">OpenAI</span>
+      <span class="chip">Anthropic</span>
+      <span class="chip">Groq</span>
+      <span class="chip">OpenRouter</span>
+      <span class="chip">Ollama</span>
+      <span class="chip">Gemini</span>
+    </div>
+  </div>
+
+  <!-- 7. Parse -->
+  <div class="box b-white" style="left:300px;top:836px;width:900px;height:70px">
+    <div class="bt" style="font-size:13.5px">Parse &amp; validate structured output</div>
+    <div class="chips" style="margin-top:6px">
+      <span class="chip lt">tolerate markdown fences</span>
+      <span class="chip lt">salvage truncated JSON</span>
+      <span class="chip lt">clamp confidence 0&ndash;1</span>
+      <span class="chip lt">fill missing keys</span>
+    </div>
+  </div>
+
+  <!-- 8. Decision -->
+  <div class="diamond" style="left:684px;top:949px">
+    <div class="dtxt">Valid structured output?</div>
+  </div>
+  <div class="albl" style="left:552px;top:1005px">No &mdash; provider failed</div>
+
+  <!-- 9. Fallback -->
+  <div class="box b-rose" style="left:60px;top:955px;width:440px;height:90px">
+    <div class="bt">Safe fallback answer</div>
+    <div class="bs">engine facts stay available &middot; never a 500 &middot; re-emitted as a single delta</div>
+  </div>
+
+  <!-- 10. SSE -->
+  <div class="box b-svc" style="left:350px;top:1136px;width:800px;height:88px">
+    <div class="bt">Stream to browser &mdash; SSE (text/event-stream)</div>
+    <div class="chips">
+      <span class="chip">event: meta (sources)</span>
+      <span class="chip">event: delta* (token-by-token)</span>
+      <span class="chip">event: final (structured reply)</span>
+      <span class="chip">conversation persisted</span>
+    </div>
+  </div>
+
+  <div class="albl" style="left:370px;top:1245px;background:rgba(255,255,255,.55)">non-streaming providers degrade inside the stream &mdash; frontend contract never changes</div>
+
+  <!-- ================= ARROWS ================= -->
+  <svg class="arrows" viewBox="0 0 1500 1300">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <line x1="750" y1="162" x2="750" y2="194" marker-end="url(#arr)"/>
+    <line x1="750" y1="250" x2="750" y2="284" marker-end="url(#arr)"/>
+    <line x1="750" y1="370" x2="750" y2="404" marker-end="url(#arr)"/>
+    <!-- branch -->
+    <line x1="750" y1="370" x2="380" y2="404" marker-end="url(#arr)"/>
+    <line x1="750" y1="370" x2="1120" y2="404" marker-end="url(#arr)"/>
+    <!-- converge -->
+    <line x1="380" y1="516" x2="750" y2="584" marker-end="url(#arr)"/>
+    <line x1="1120" y1="516" x2="750" y2="584" marker-end="url(#arr)"/>
+    <line x1="750" y1="676" x2="750" y2="714" marker-end="url(#arr)"/>
+    <line x1="750" y1="794" x2="750" y2="832" marker-end="url(#arr)"/>
+    <line x1="750" y1="906" x2="750" y2="918" marker-end="url(#arr)"/>
+    <!-- decision branches -->
+    <line x1="657" y1="1015" x2="504" y2="1015" marker-end="url(#arr)"/>
+    <line x1="750" y1="1108" x2="750" y2="1132" marker-end="url(#arr)"/>
+  </svg>
+
+</div>
+</body>
+</html>

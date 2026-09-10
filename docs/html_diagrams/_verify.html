@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diagram verifier</title>
+<style>body{font-family:Consolas,monospace;font-size:12px;white-space:pre}</style>
+</head>
+<body>
+<pre id="out">loading…</pre>
+<iframe id="f" style="width:1px;height:1px;border:none"></iframe>
+<script>
+const targets = [
+  ["architecture", "architecture.html"],
+  ["app_workflow", "app_workflow.html"],
+  ["advisor_flow", "advisor_flow.html"],
+  ["financial_engine", "financial_engine.html"],
+  ["working_flowchart", "working_flowchart.html"],
+];
+const report = [];
+let i = 0;
+
+function check() {
+  const f = document.getElementById("f");
+  try {
+    const doc = f.contentDocument;
+    const canvas = doc.querySelector(".canvas").getBoundingClientRect();
+    const els = doc.querySelectorAll(".box, .card, .chip, .oval, .diamond, .titlebar h1, .titlebar p");
+    let issues = 0;
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.right > canvas.width + 1 || r.bottom > canvas.height + 1 || r.left < -1 || r.top < -1) {
+        report.push("OUTSIDE  " + targets[i][0] + '  "' + el.textContent.slice(0, 45) + '"  rect=(' +
+          r.left.toFixed(0) + "," + r.top.toFixed(0) + "," + r.width.toFixed(0) + "x" + r.height.toFixed(0) + ")");
+        issues++;
+      }
+      const sw = el.scrollWidth, cw = el.clientWidth, sh = el.scrollHeight, ch = el.clientHeight;
+      if (sw > cw + 2 || sh > ch + 2) {
+        report.push("OVERFLOW " + targets[i][0] + '  "' + el.textContent.slice(0, 45) + '"  scroll(' +
+          sw + "x" + sh + ") client(" + cw + "x" + ch + ")");
+        issues++;
+      }
+    }
+    if (!issues) report.push("OK        " + targets[i][0]);
+  } catch (e) {
+    report.push("ERROR     " + targets[i][0] + ": " + e);
+  }
+  i++;
+  if (i < targets.length) { f.src = targets[i][1]; }
+  else { document.getElementById("out").textContent = report.join("\n"); }
+}
+
+const f = document.getElementById("f");
+f.onload = check;
+f.src = targets[0][1];
+</script>
+</body>
+</html>

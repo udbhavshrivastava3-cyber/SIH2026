@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Application Workflow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="canvas" style="width:1500px;height:1150px">
+
+  <div class="titlebar" style="left:40px;top:30px;width:1420px">
+    <div class="accent"></div>
+    <div style="padding-left:22px">
+      <div class="kicker">Application Workflow</div>
+      <h1>Gramin Udyam Mitra</h1>
+      <p>End-to-end user journey &mdash; from signup to advisor and business-plan PDF</p>
+    </div>
+  </div>
+
+  <!-- 1. Auth -->
+  <div class="box b-front" style="left:430px;top:95px;width:640px;height:78px">
+    <div class="bt">Signup / Login</div>
+    <div class="bs">email + password &middot; bcrypt hash &middot; JWT issued &middot; roles USER / ADMIN</div>
+  </div>
+  <div class="albl" style="left:766px;top:138px">JWT required on every route</div>
+
+  <!-- 2. Onboarding -->
+  <div class="box b-front" style="left:330px;top:215px;width:840px;height:84px">
+    <div class="bt">Onboarding Wizard &mdash; 5 steps (mobile-first)</div>
+    <div class="chips">
+      <span class="chip">location</span>
+      <span class="chip">stage</span>
+      <span class="chip">products &amp; services</span>
+      <span class="chip">money numbers</span>
+      <span class="chip">goals</span>
+    </div>
+  </div>
+
+  <!-- 3. Financial inputs -->
+  <div class="box b-svc" style="left:350px;top:340px;width:800px;height:106px">
+    <div class="bt">Enter Financial Inputs &mdash; 12 fields</div>
+    <div class="chips">
+      <span class="chip">initial investment</span>
+      <span class="chip">equipment</span>
+      <span class="chip">rent</span>
+      <span class="chip">raw materials</span>
+      <span class="chip">labour</span>
+      <span class="chip">transport</span>
+      <span class="chip">utilities</span>
+      <span class="chip">packaging</span>
+      <span class="chip">marketing</span>
+      <span class="chip">other expenses</span>
+      <span class="chip">selling price</span>
+      <span class="chip">units / month</span>
+    </div>
+  </div>
+  <div class="albl" style="left:766px;top:433px">deterministic engine &mdash; no LLM involved</div>
+
+  <!-- 4. Engine -->
+  <div class="box b-svc" style="left:330px;top:465px;width:840px;height:84px">
+    <div class="bt">Deterministic Financial Engine</div>
+    <div class="chips">
+      <span class="chip">revenue</span>
+      <span class="chip">costs</span>
+      <span class="chip">profit</span>
+      <span class="chip">break-even</span>
+      <span class="chip">ROI</span>
+      <span class="chip">payback</span>
+      <span class="chip">working capital</span>
+      <span class="chip">funding gap</span>
+      <span class="chip">warnings + assumptions</span>
+    </div>
+  </div>
+  <div class="albl" style="left:766px;top:558px">engine facts feed everything below</div>
+
+  <!-- 5. Dashboard -->
+  <div class="box b-back" style="left:330px;top:590px;width:840px;height:84px">
+    <div class="bt">Dashboard &mdash; Scores &amp; Insights</div>
+    <div class="chips">
+      <span class="chip">Health Score 0&ndash;100</span>
+      <span class="chip">Loan Readiness 0&ndash;100</span>
+      <span class="chip">risk level</span>
+      <span class="chip">market score</span>
+      <span class="chip">AI business summary</span>
+    </div>
+  </div>
+
+  <!-- 6. Four analyses -->
+  <div class="box b-svc" style="left:40px;top:750px;width:335px;height:118px">
+    <div class="bt">Market Analysis</div>
+    <div class="bs">competitors &middot; pricing &middot; SWOT &middot; opportunity score (6 components)</div>
+  </div>
+  <div class="box b-svc" style="left:398px;top:750px;width:335px;height:118px">
+    <div class="bt">Risk Assessment</div>
+    <div class="bs">8 categories &middot; probability &times; impact &middot; severity + mitigations</div>
+  </div>
+  <div class="box b-svc" style="left:756px;top:750px;width:335px;height:118px">
+    <div class="bt">Government Schemes</div>
+    <div class="bs">deterministic match on state / category / stage &middot; official sources</div>
+  </div>
+  <div class="box b-svc" style="left:1114px;top:750px;width:335px;height:118px">
+    <div class="bt">Action Plan</div>
+    <div class="bs">time-boxed, measurable steps from engine + risk + loan data</div>
+  </div>
+
+  <!-- 7. Advisor + Report -->
+  <div class="box b-ai" style="left:40px;top:950px;width:690px;height:120px">
+    <div class="bt">AI Advisor Chat</div>
+    <div class="bs">RAG-grounded &middot; deterministic tools &middot; streaming SSE &middot; voice I/O &middot; en / hi / Hinglish</div>
+  </div>
+  <div class="box b-ai" style="left:770px;top:950px;width:690px;height:120px">
+    <div class="bt">Business Plan PDF</div>
+    <div class="bs">ReportLab report from engine numbers: costs &middot; break-even &middot; cash flow &middot; risks &middot; schemes &middot; action plan</div>
+  </div>
+
+  <div class="albl" style="left:520px;top:1082px;background:rgba(255,255,255,.55)">every screen in English &middot; &#2361;&#2367;&#2344;&#2381;&#2342;&#2368; &middot; Hinglish &mdash; voice I/O on the advisor</div>
+
+  <!-- ================= ARROWS ================= -->
+  <svg class="arrows" viewBox="0 0 1500 1150">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <line x1="750" y1="173" x2="750" y2="211" marker-end="url(#arr)"/>
+    <line x1="750" y1="299" x2="750" y2="336" marker-end="url(#arr)"/>
+    <line x1="750" y1="446" x2="750" y2="461" marker-end="url(#arr)"/>
+    <line x1="750" y1="549" x2="750" y2="586" marker-end="url(#arr)"/>
+    <!-- fan out to the four analyses -->
+    <line x1="750" y1="674" x2="207" y2="746" marker-end="url(#arr)"/>
+    <line x1="750" y1="674" x2="565" y2="746" marker-end="url(#arr)"/>
+    <line x1="750" y1="674" x2="923" y2="746" marker-end="url(#arr)"/>
+    <line x1="750" y1="674" x2="1281" y2="746" marker-end="url(#arr)"/>
+    <!-- converge to advisor + report -->
+    <line x1="207" y1="868" x2="385" y2="946" marker-end="url(#arr)"/>
+    <line x1="565" y1="868" x2="385" y2="946" marker-end="url(#arr)"/>
+    <line x1="923" y1="868" x2="1115" y2="946" marker-end="url(#arr)"/>
+    <line x1="1281" y1="868" x2="1115" y2="946" marker-end="url(#arr)"/>
+  </svg>
+
+</div>
+</body>
+</html>

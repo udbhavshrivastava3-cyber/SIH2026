@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Financial Engine Flow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="canvas" style="width:1500px;height:1100px">
+
+  <div class="titlebar" style="left:40px;top:30px;width:1420px">
+    <div class="accent"></div>
+    <div style="padding-left:22px">
+      <div class="kicker">Deterministic Financial Engine</div>
+      <h1>Gramin Udyam Mitra</h1>
+      <p>Computation flow &mdash; sanitised inputs &rarr; core metrics &rarr; scenarios, cash flow &amp; capital planning</p>
+    </div>
+  </div>
+
+  <!-- 1. Inputs -->
+  <div class="box b-front" style="left:150px;top:92px;width:1200px;height:92px">
+    <div class="bt">User Inputs &mdash; 12 fields</div>
+    <div class="chips">
+      <span class="chip">initial investment</span>
+      <span class="chip">equipment</span>
+      <span class="chip">rent</span>
+      <span class="chip">raw materials</span>
+      <span class="chip">labour</span>
+      <span class="chip">transport</span>
+      <span class="chip">utilities</span>
+      <span class="chip">packaging</span>
+      <span class="chip">marketing</span>
+      <span class="chip">other expenses</span>
+      <span class="chip">selling price</span>
+      <span class="chip">units / month</span>
+    </div>
+  </div>
+
+  <!-- 2. Sanitize -->
+  <div class="box b-svc" style="left:250px;top:232px;width:1000px;height:72px">
+    <div class="bt">Sanitize every value &mdash; to_decimal()</div>
+    <div class="chips">
+      <span class="chip">None / NaN / Inf &rarr; 0</span>
+      <span class="chip">&#8377;1e11 cap</span>
+      <span class="chip">negatives clamped where meaningless</span>
+      <span class="chip">zero-division safe &mdash; never raises</span>
+    </div>
+  </div>
+
+  <!-- 3. Core metrics (3 cards) -->
+  <div class="box b-svc" style="left:40px;top:370px;width:450px;height:132px">
+    <div class="bt">Revenue &amp; Costs</div>
+    <div class="bs">
+      revenue = price &times; units<br>
+      fixed vs variable cost split<br>
+      variable cost per unit
+    </div>
+  </div>
+  <div class="box b-svc" style="left:525px;top:370px;width:450px;height:132px">
+    <div class="bt">Contribution &amp; Break-even</div>
+    <div class="bs">
+      contribution margin %<br>
+      break-even units &mdash; rounded up<br>
+      break-even revenue &middot; margin of safety
+    </div>
+  </div>
+  <div class="box b-svc" style="left:1010px;top:370px;width:450px;height:132px">
+    <div class="bt">Profit &amp; Investment</div>
+    <div class="bs">
+      gross / operating / net profit<br>
+      profit margin % &middot; annual profit<br>
+      ROI % &middot; payback months
+    </div>
+  </div>
+
+  <!-- 4. Capital planning -->
+  <div class="box b-svc" style="left:250px;top:570px;width:1000px;height:72px">
+    <div class="bt">Capital Planning</div>
+    <div class="bs">working capital = 3 months of cash burn (or 1 month of costs floor) &middot; funding gap = capital beyond money in hand</div>
+  </div>
+
+  <!-- 5. Scenarios + cash flow -->
+  <div class="box b-ai" style="left:40px;top:710px;width:690px;height:116px">
+    <div class="bt">Scenario Simulator</div>
+    <div class="bs">
+      <b>CONSERVATIVE</b> &mdash; &minus;20% price / volume &middot; +10% costs<br>
+      <b>BASE</b> &mdash; as entered<br>
+      <b>OPTIMISTIC</b> &mdash; +10% price &middot; +20% volume &middot; &minus;5% variable
+    </div>
+  </div>
+  <div class="box b-ai" style="left:770px;top:710px;width:690px;height:116px">
+    <div class="bt">Cash-flow Forecast &mdash; 3 / 6 / 12 months</div>
+    <div class="bs">
+      +5% volume per month &middot; monsoon dip &minus;10% (Jul&ndash;Aug)<br>
+      equipment outflow in month 1 &middot; negative-month warnings
+    </div>
+  </div>
+
+  <!-- 6. Outputs -->
+  <div class="box b-back" style="left:150px;top:900px;width:1200px;height:92px">
+    <div class="bt">Outputs</div>
+    <div class="chips">
+      <span class="chip">monthly revenue / costs / profit</span>
+      <span class="chip">margins</span>
+      <span class="chip">break-even</span>
+      <span class="chip">margin of safety</span>
+      <span class="chip">ROI</span>
+      <span class="chip">payback</span>
+      <span class="chip">working capital</span>
+      <span class="chip">funding gap</span>
+      <span class="chip">warnings + assumptions</span>
+    </div>
+  </div>
+
+  <div class="albl" style="left:300px;top:1010px;background:rgba(255,255,255,.55)">consumed by: dashboard &middot; scoring &middot; risk engine &middot; scheme matching &middot; funding plan &middot; action plan &middot; advisor context &middot; business-plan PDF</div>
+
+  <!-- ================= ARROWS ================= -->
+  <svg class="arrows" viewBox="0 0 1500 1100">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <line x1="750" y1="184" x2="750" y2="228" marker-end="url(#arr)"/>
+    <!-- fan out to core metrics -->
+    <line x1="750" y1="304" x2="265" y2="366" marker-end="url(#arr)"/>
+    <line x1="750" y1="304" x2="750" y2="366" marker-end="url(#arr)"/>
+    <line x1="750" y1="304" x2="1235" y2="366" marker-end="url(#arr)"/>
+    <!-- converge to capital planning -->
+    <line x1="265" y1="502" x2="500" y2="566" marker-end="url(#arr)"/>
+    <line x1="750" y1="502" x2="750" y2="566" marker-end="url(#arr)"/>
+    <line x1="1235" y1="502" x2="1000" y2="566" marker-end="url(#arr)"/>
+    <!-- down to scenarios + cash flow -->
+    <line x1="500" y1="642" x2="385" y2="706" marker-end="url(#arr)"/>
+    <line x1="1000" y1="642" x2="1115" y2="706" marker-end="url(#arr)"/>
+    <!-- converge to outputs -->
+    <line x1="385" y1="826" x2="600" y2="896" marker-end="url(#arr)"/>
+    <line x1="1115" y1="826" x2="900" y2="896" marker-end="url(#arr)"/>
+  </svg>
+
+</div>
+</body>
+</html>

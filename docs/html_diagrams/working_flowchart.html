@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Working Flowchart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="canvas" style="width:1240px;height:1754px">
+
+  <!-- Title -->
+  <div style="position:absolute;left:0;top:38px;width:1240px;text-align:center">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#6d28d9">Flowchart &mdash; How the App Works</div>
+    <h1 style="font-size:26px;font-weight:700;color:#0f172a;margin-top:6px">Gramin Udyam Mitra &mdash; Application Working Flowchart</h1>
+    <p style="font-size:13px;color:#475569;margin-top:5px">AI-driven business advisory &amp; financial structuring for rural micro-entrepreneurs &middot; Smart India Hackathon 2024 &middot; Project 26091</p>
+  </div>
+
+  <!-- START -->
+  <div class="oval" style="left:490px;top:150px;width:260px;height:65px;background:linear-gradient(135deg,#059669,#047857);border:1px solid #047857;box-shadow:0 4px 14px rgba(15,23,42,.14)">
+    <div class="bt">START</div>
+    <div class="bs">User opens the app</div>
+  </div>
+
+  <!-- Login -->
+  <div class="box b-front" style="left:320px;top:260px;width:600px;height:68px">
+    <div class="bt">Signup / Login</div>
+    <div class="bs">email + password &middot; bcrypt hash &middot; JWT issued (USER / ADMIN)</div>
+  </div>
+
+  <!-- Decision: authenticated -->
+  <div class="diamond" style="left:554px;top:379px">
+    <div class="dtxt">Authenticated?</div>
+  </div>
+  <div class="albl" style="left:742px;top:436px">No</div>
+  <div class="albl" style="left:1012px;top:318px">retry</div>
+  <div class="albl" style="left:632px;top:552px">Yes</div>
+
+  <!-- Onboarding -->
+  <div class="box b-front" style="left:320px;top:564px;width:600px;height:74px">
+    <div class="bt">Onboarding Wizard &mdash; 5 steps</div>
+    <div class="bs">location &rarr; stage &rarr; products &amp; services &rarr; money numbers &rarr; goals</div>
+  </div>
+
+  <!-- Financial inputs -->
+  <div class="box b-front" style="left:320px;top:676px;width:600px;height:84px">
+    <div class="bt">Enter Financial Inputs &mdash; 12 fields</div>
+    <div class="bs">investment &middot; equipment &middot; rent &middot; materials &middot; labour &middot; transport &middot; utilities &middot; packaging &middot; marketing &middot; other &middot; price &middot; units</div>
+  </div>
+
+  <!-- Engine -->
+  <div class="box b-svc" style="left:320px;top:782px;width:600px;height:72px">
+    <div class="bt">Deterministic Financial Engine</div>
+    <div class="bs">revenue &middot; costs &middot; profit &middot; break-even &middot; ROI &middot; payback &middot; working capital &middot; funding gap</div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="box b-back" style="left:320px;top:892px;width:600px;height:74px">
+    <div class="bt">Dashboard &mdash; Scores &amp; Insights</div>
+    <div class="bs">Health Score &middot; Loan Readiness &middot; risk level &middot; market score &middot; AI business summary</div>
+  </div>
+
+  <!-- Four analyses -->
+  <div class="box b-svc" style="left:50px;top:1050px;width:270px;height:96px">
+    <div class="bt">Market Analysis</div>
+    <div class="bs">competitors &middot; pricing &middot; SWOT &middot; opportunity score</div>
+  </div>
+  <div class="box b-svc" style="left:340px;top:1050px;width:270px;height:96px">
+    <div class="bt">Risk Assessment</div>
+    <div class="bs">8 categories &middot; probability &times; impact &middot; mitigations</div>
+  </div>
+  <div class="box b-svc" style="left:630px;top:1050px;width:270px;height:96px">
+    <div class="bt">Govt. Scheme Matching</div>
+    <div class="bs">state / category / stage &middot; official sources</div>
+  </div>
+  <div class="box b-svc" style="left:920px;top:1050px;width:270px;height:96px">
+    <div class="bt">Action Plan</div>
+    <div class="bs">time-boxed measurable steps</div>
+  </div>
+
+  <!-- Advisor + Report -->
+  <div class="box b-ai" style="left:130px;top:1234px;width:460px;height:96px">
+    <div class="bt">AI Advisor Chat</div>
+    <div class="bs">RAG-grounded &middot; deterministic tools &middot; streaming SSE &middot; voice I/O &middot; en / hi / Hinglish</div>
+  </div>
+  <div class="box b-ai" style="left:650px;top:1234px;width:460px;height:96px">
+    <div class="bt">Business Plan PDF</div>
+    <div class="bs">ReportLab report from engine numbers &mdash; bank-ready</div>
+  </div>
+
+  <!-- END -->
+  <div class="oval" style="left:490px;top:1400px;width:260px;height:65px;background:linear-gradient(135deg,#059669,#047857);border:1px solid #047857;box-shadow:0 4px 14px rgba(15,23,42,.14)">
+    <div class="bt">END</div>
+    <div class="bs">Informed decisions &amp; funding-ready plan</div>
+  </div>
+
+  <!-- Legend -->
+  <div class="box b-white" style="left:170px;top:1530px;width:900px;height:96px;text-align:center">
+    <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:10px">Legend</div>
+    <div style="font-size:12px;color:#334155;line-height:2.1">
+      <span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#4f46e5,#4338ca);vertical-align:-3px;margin-right:6px"></span>Process / action
+      <span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#059669,#047857);vertical-align:-3px;margin:0 6px 0 22px"></span>Analysis engine
+      <span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#d97706,#b45309);vertical-align:-3px;margin:0 6px 0 22px"></span>AI / output
+      <span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:#fff;border:2.5px solid #d97706;vertical-align:-3px;margin:0 6px 0 22px"></span>Decision
+      <span style="display:inline-block;width:26px;height:16px;border-radius:999px;background:linear-gradient(135deg,#059669,#047857);vertical-align:-3px;margin:0 6px 0 22px"></span>Start / End
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="position:absolute;left:0;top:1668px;width:1240px;text-align:center;font-size:12px;color:#475569;line-height:1.8">
+    <b>Technology:</b> React 18 + TypeScript &middot; FastAPI &middot; PostgreSQL + pgvector &middot; Redis &middot; RAG + LLM advisors<br>
+    Mobile-first &middot; English / &#2361;&#2367;&#2344;&#2381;&#2342;&#2368; / Hinglish &middot; 91 automated tests &middot; deterministic financial engine (no LLM in calculations)
+  </div>
+
+  <!-- ================= ARROWS ================= -->
+  <svg class="arrows" viewBox="0 0 1240 1754">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <!-- start -> login -->
+    <line x1="620" y1="215" x2="620" y2="256" marker-end="url(#arr)"/>
+    <!-- login -> decision -->
+    <line x1="620" y1="328" x2="620" y2="348" marker-end="url(#arr)"/>
+    <!-- decision: no loop -->
+    <polyline points="713,445 1000,445 1000,294 922,294" marker-end="url(#arr)"/>
+    <!-- decision: yes -> onboarding -->
+    <line x1="620" y1="538" x2="620" y2="560" marker-end="url(#arr)"/>
+    <!-- onboarding -> financial inputs -->
+    <line x1="620" y1="638" x2="620" y2="672" marker-end="url(#arr)"/>
+    <!-- financial inputs -> engine -->
+    <line x1="620" y1="760" x2="620" y2="778" marker-end="url(#arr)"/>
+    <!-- engine -> dashboard -->
+    <line x1="620" y1="854" x2="620" y2="888" marker-end="url(#arr)"/>
+    <!-- dashboard -> four analyses -->
+    <line x1="620" y1="966" x2="185" y2="1046" marker-end="url(#arr)"/>
+    <line x1="620" y1="966" x2="475" y2="1046" marker-end="url(#arr)"/>
+    <line x1="620" y1="966" x2="765" y2="1046" marker-end="url(#arr)"/>
+    <line x1="620" y1="966" x2="1055" y2="1046" marker-end="url(#arr)"/>
+    <!-- analyses -> advisor + report -->
+    <line x1="185" y1="1146" x2="360" y2="1230" marker-end="url(#arr)"/>
+    <line x1="475" y1="1146" x2="360" y2="1230" marker-end="url(#arr)"/>
+    <line x1="765" y1="1146" x2="880" y2="1230" marker-end="url(#arr)"/>
+    <line x1="1055" y1="1146" x2="880" y2="1230" marker-end="url(#arr)"/>
+    <!-- advisor + report -> end -->
+    <line x1="360" y1="1330" x2="620" y2="1396" marker-end="url(#arr)"/>
+    <line x1="880" y1="1330" x2="620" y2="1396" marker-end="url(#arr)"/>
+  </svg>
+
+</div>
+</body>
+</html>

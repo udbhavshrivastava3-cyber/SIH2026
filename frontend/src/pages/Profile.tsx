@@ -34,9 +34,9 @@ export default function Profile() {
       <h1 className="text-xl font-bold">{t('profile.title')}</h1>
 
       <div className="card">
-        <div className="text-sm text-stone-500">{t('auth.full_name')}</div>
+        <div className="text-sm text-muted-foreground">{t('auth.full_name')}</div>
         <div className="font-semibold">{fullName || '—'}</div>
-        <div className="mt-2 text-sm text-stone-500">{t('auth.email')}</div>
+        <div className="mt-2 text-sm text-muted-foreground">{t('auth.email')}</div>
         <div className="font-semibold">{email || '—'}</div>
       </div>
 
@@ -46,7 +46,7 @@ export default function Profile() {
           {LANGS.map((l) => (
             <button key={l.code} onClick={() => changeLang(l.code)}
                     className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
-                      lang === l.code ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-stone-200'
+                      lang === l.code ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-border'
                     }`}>
               {l.label}
             </button>
@@ -60,10 +60,10 @@ export default function Profile() {
           <h2 className="font-semibold mb-2">{t('nav.business')}</h2>
           <div className="text-sm space-y-1">
             <div><b>{business.name}</b> {business.is_demo && <span className="chip bg-amber-100 text-amber-700">{t('common.demo_badge')}</span>}</div>
-            <div className="text-stone-500">
+            <div className="text-muted-foreground">
               {[business.village, business.block, business.district, business.state].filter(Boolean).join(', ') || t('common.not_set')}
             </div>
-            <div className="text-stone-500">{business.stage}</div>
+            <div className="text-muted-foreground">{business.stage}</div>
           </div>
         </div>
       )}

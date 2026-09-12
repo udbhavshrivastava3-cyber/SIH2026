@@ -61,9 +61,9 @@ export default function Market() {
       <h1 className="text-xl font-bold">{t('market.title')}</h1>
 
       {/* Data labels explainer */}
-      <div className="card bg-stone-50">
+      <div className="card bg-muted/60">
         <h2 className="font-semibold text-sm mb-2">{t('market.data_labels')}</h2>
-        <ul className="text-xs text-stone-600 space-y-1">
+        <ul className="text-xs text-foreground space-y-1">
           <li>🟢 {t('market.real_data')}</li>
           <li>🟡 {t('market.estimated')}</li>
           <li>🔵 {t('market.ai_inference')}</li>
@@ -82,9 +82,9 @@ export default function Market() {
                 <div key={c.component}>
                   <div className="flex justify-between text-xs">
                     <span className="font-medium">{c.component}</span>
-                    <span className="text-stone-500">{c.earned}/{c.max}</span>
+                    <span className="text-muted-foreground">{c.earned}/{c.max}</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-stone-100">
+                  <div className="h-1.5 rounded-full bg-muted">
                     <div className="h-1.5 rounded-full bg-primary-500" style={{ width: `${(c.earned / c.max) * 100}%` }} />
                   </div>
                   <div className="text-[11px] text-stone-400">{c.explanation}</div>
@@ -107,7 +107,7 @@ export default function Market() {
           ].map(([title, items, bg]) => (
             <div key={String(title)} className={`rounded-xl ${bg} p-3`}>
               <div className="font-semibold text-sm mb-1">{String(title)}</div>
-              <ul className="text-sm text-stone-600 list-disc list-inside">
+              <ul className="text-sm text-foreground list-disc list-inside">
                 {(items as string[]).map((i, idx) => <li key={idx}>{i}</li>)}
               </ul>
             </div>
@@ -125,7 +125,7 @@ export default function Market() {
         </div>
 
         {showForm && (
-          <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-stone-50 p-3">
+          <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-muted/60 p-3">
             {([
               ['name', 'comp_name'], ['product', 'comp_product'], ['price', 'comp_price'],
               ['location', 'comp_location'], ['strength', 'comp_strength'],
@@ -152,11 +152,11 @@ export default function Market() {
         ) : (
           <div className="space-y-2">
             {comps.map((c: { id: number; name: string; product?: string; price?: number; location?: string; strength?: string; weakness?: string; differentiator?: string }) => (
-              <div key={c.id} className="rounded-xl border border-stone-100 p-3">
+              <div key={c.id} className="rounded-xl border border-border p-3">
                 <div className="flex justify-between items-start">
                   <div>
                     <div className="font-semibold text-sm">{c.name}</div>
-                    <div className="text-xs text-stone-500">
+                    <div className="text-xs text-muted-foreground">
                       {c.product} {c.price ? `• ${inr(c.price)}` : ''} {c.location ? `• ${c.location}` : ''}
                     </div>
                   </div>
@@ -164,7 +164,7 @@ export default function Market() {
                     {t('market.delete')}
                   </button>
                 </div>
-                <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs text-stone-600">
+                <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs text-foreground">
                   {c.strength && <div>💪 {c.strength}</div>}
                   {c.weakness && <div>⚠️ {c.weakness}</div>}
                   {c.differentiator && <div>✨ {c.differentiator}</div>}

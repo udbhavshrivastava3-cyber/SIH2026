@@ -192,7 +192,7 @@ export default function Advisor() {
       {/* Suggestions */}
       {messages.length === 0 && (
         <div className="card mb-3">
-          <div className="text-sm font-semibold text-stone-500 mb-2">{t('advisor.suggestions_title')}:</div>
+          <div className="text-sm font-semibold text-muted-foreground mb-2">{t('advisor.suggestions_title')}:</div>
           <div className="flex flex-wrap gap-2">
             {SUGGESTION_KEYS.map((i) => (
               <button key={i} className="chip bg-primary-50 text-primary-700 !py-1.5 !px-3 hover:bg-primary-100"
@@ -211,7 +211,7 @@ export default function Advisor() {
             <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
               m.role === 'user'
                 ? 'bg-primary-600 text-white rounded-br-sm'
-                : 'bg-white border border-stone-200 rounded-bl-sm'
+                : 'bg-card border border-border rounded-bl-sm'
             }`}>
               {m.role === 'assistant' && m.ai_unavailable && (
                 <div className="mb-1 chip bg-amber-100 text-amber-700">{t('advisor.ai_unavailable')}</div>
@@ -221,7 +221,7 @@ export default function Advisor() {
               {m.opportunities && m.opportunities.length > 0 && (
                 <div className="mt-2">
                   <div className="text-xs font-bold text-green-700">Opportunities</div>
-                  <ul className="list-disc list-inside text-stone-600">
+                  <ul className="list-disc list-inside text-foreground">
                     {m.opportunities.map((o, j) => <li key={j}>{o}</li>)}
                   </ul>
                 </div>
@@ -229,7 +229,7 @@ export default function Advisor() {
               {m.risks && m.risks.length > 0 && (
                 <div className="mt-2">
                   <div className="text-xs font-bold text-red-700">Risks</div>
-                  <ul className="list-disc list-inside text-stone-600">
+                  <ul className="list-disc list-inside text-foreground">
                     {m.risks.map((r, j) => <li key={j}>{r}</li>)}
                   </ul>
                 </div>
@@ -237,7 +237,7 @@ export default function Advisor() {
               {m.recommendations && m.recommendations.length > 0 && (
                 <div className="mt-2">
                   <div className="text-xs font-bold text-primary-700">Recommendations</div>
-                  <ul className="list-disc list-inside text-stone-600">
+                  <ul className="list-disc list-inside text-foreground">
                     {m.recommendations.map((r, j) => <li key={j}>{r}</li>)}
                   </ul>
                 </div>
@@ -260,7 +260,7 @@ export default function Advisor() {
         {/* In-flight streamed answer */}
         {streaming && (
           <div className="flex justify-start">
-            <div className="max-w-[85%] rounded-2xl px-4 py-3 text-sm bg-white border border-stone-200 rounded-bl-sm">
+            <div className="max-w-[85%] rounded-2xl px-4 py-3 text-sm bg-card border border-border rounded-bl-sm">
               <p className="whitespace-pre-wrap">
                 {streamText}
                 <span className="inline-block w-2 h-4 ml-0.5 align-text-bottom bg-primary-600 animate-pulse" />
@@ -270,7 +270,7 @@ export default function Advisor() {
         )}
         {busy && !streaming && (
           <div className="flex justify-start">
-            <div className="rounded-2xl bg-white border border-stone-200 px-4 py-3">
+            <div className="rounded-2xl bg-card border border-border px-4 py-3">
               <Spinner size={18} />
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function Advisor() {
                onKeyDown={(e) => e.key === 'Enter' && doSend()} />
         {sttSupported && (
           <button onClick={onMic}
-                  className={`rounded-xl p-3 ${listening ? 'bg-red-500 text-white animate-pulse' : 'bg-stone-100 text-stone-600'}`}
+                  className={`rounded-xl p-3 ${listening ? 'bg-red-500 text-white animate-pulse' : 'bg-muted text-foreground'}`}
                   aria-label={t('advisor.voice_in')}>
             {listening ? <Square size={18} /> : <Mic size={18} />}
           </button>

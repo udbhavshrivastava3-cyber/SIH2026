@@ -43,7 +43,7 @@ export default function Risks() {
           <div key={i} className="card">
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
-                <span className="chip bg-stone-100 text-stone-500 mr-2">{r.category}</span>
+                <span className="chip bg-muted text-muted-foreground mr-2">{r.category}</span>
                 <span className="font-bold">{r.title}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -51,11 +51,11 @@ export default function Risks() {
                 <SeverityChip severity={r.severity} />
               </div>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-stone-500">
+            <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
               <div>{t('risks.probability')}: {r.probability}/5</div>
               <div>{t('risks.impact')}: {r.impact}/5</div>
             </div>
-            <p className="mt-2 text-sm text-stone-600"><b>{t('risks.explanation')}:</b> {r.explanation}</p>
+            <p className="mt-2 text-sm text-foreground"><b>{t('risks.explanation')}:</b> {r.explanation}</p>
             <p className="mt-1 text-sm text-primary-700"><b>{t('risks.mitigation')}:</b> {r.mitigation}</p>
             <div className="mt-2 text-[11px] text-stone-400">Basis: {r.data_basis}</div>
           </div>

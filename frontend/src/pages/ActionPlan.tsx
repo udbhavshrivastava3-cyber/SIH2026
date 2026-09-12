@@ -46,9 +46,9 @@ export default function ActionPlan() {
             <h2 className="font-bold mb-2 text-primary-700">{g.frame}</h2>
             <div className="space-y-2">
               {g.items.map((it: { title: string; description?: string; measurable?: string }, i: number) => (
-                <div key={i} className="rounded-xl border border-stone-100 p-3">
+                <div key={i} className="rounded-xl border border-border p-3">
                   <div className="font-semibold text-sm">✅ {it.title}</div>
-                  {it.description && <p className="text-sm text-stone-600 mt-1">{it.description}</p>}
+                  {it.description && <p className="text-sm text-foreground mt-1">{it.description}</p>}
                   {it.measurable && (
                     <p className="text-xs text-stone-400 mt-1">
                       <b>{t('action_plan.measurable')}:</b> {it.measurable}

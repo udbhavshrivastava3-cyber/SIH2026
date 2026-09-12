@@ -44,7 +44,7 @@ export default function Schemes() {
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
                 <h2 className="font-bold">{s.name}</h2>
-                <div className="text-xs text-stone-500">{s.authority}</div>
+                <div className="text-xs text-muted-foreground">{s.authority}</div>
               </div>
               <div className="flex flex-col items-end gap-1">
                 <span className="chip bg-primary-100 text-primary-700">
@@ -54,7 +54,7 @@ export default function Schemes() {
               </div>
             </div>
 
-            <p className="mt-2 text-sm text-stone-600">{s.purpose}</p>
+            <p className="mt-2 text-sm text-foreground">{s.purpose}</p>
 
             <div className="mt-3 grid gap-2 text-sm">
               <div><span className="font-semibold">✅ {t('schemes.eligibility')}:</span> {s.eligibility}</div>
@@ -64,7 +64,7 @@ export default function Schemes() {
                 {(s.required_documents || []).join(', ')}
               </div>
               <div><span className="font-semibold">📋 {t('schemes.process')}:</span> {s.application_process}</div>
-              <div className="text-xs text-stone-500">
+              <div className="text-xs text-muted-foreground">
                 {t('schemes.source')}: <a className="text-primary-600 underline" href={s.official_source} target="_blank" rel="noreferrer">{s.official_source}</a>
                 {' • '}{t('schemes.last_verified')}: {s.last_verified_date?.slice(0, 10)}
                 {s.needs_verification && ' • ⚠️ ' + t('schemes.verify')}
@@ -74,7 +74,7 @@ export default function Schemes() {
             {s.match_reasons?.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {s.match_reasons.slice(0, 4).map((r, i) => (
-                  <span key={i} className="chip bg-stone-100 text-stone-600">{r}</span>
+                  <span key={i} className="chip bg-muted text-foreground">{r}</span>
                 ))}
               </div>
             )}

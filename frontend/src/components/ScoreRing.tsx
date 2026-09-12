@@ -11,29 +11,30 @@ export function ScoreRing({ score, max = 100, label, size = 110 }: {
 
   return (
     <div className="flex flex-col items-center">
-      <svg width={size} height={size} viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r={R} fill="none" stroke="#e7e5e4" strokeWidth="9" />
+      <svg width={size} height={size} viewBox="0 0 100 100" className="drop-shadow-sm">
+        <circle cx="50" cy="50" r={R} fill="none" className="stroke-border" strokeWidth="9" />
         <circle
           cx="50" cy="50" r={R} fill="none" stroke={color} strokeWidth="9"
           strokeLinecap="round"
           strokeDasharray={`${pct * C} ${C}`}
           transform="rotate(-90 50 50)"
+          style={{ filter: `drop-shadow(0 0 5px ${color}55)`, transition: 'stroke-dasharray 0.6s ease' }}
         />
-        <text x="50" y="50" textAnchor="middle" dy="6" fontSize="20" fontWeight="700" fill="#1c1917">
+        <text x="50" y="50" textAnchor="middle" dy="7" fontSize="21" fontWeight="800" className="fill-foreground">
           {score == null ? '—' : Math.round(score)}
         </text>
       </svg>
-      {label && <div className="mt-1 text-xs font-medium text-stone-500 text-center">{label}</div>}
+      {label && <div className="mt-1 text-xs font-medium text-muted-foreground text-center">{label}</div>}
     </div>
   )
 }
 
 export function SeverityChip({ severity }: { severity: string }) {
   const styles: Record<string, string> = {
-    LOW: 'bg-green-100 text-green-700',
-    MEDIUM: 'bg-amber-100 text-amber-700',
-    'MEDIUM-HIGH': 'bg-orange-100 text-orange-700',
-    HIGH: 'bg-red-100 text-red-700',
+    LOW: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/25',
+    MEDIUM: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/25',
+    'MEDIUM-HIGH': 'bg-orange-500/15 text-orange-700 dark:text-orange-300 ring-1 ring-orange-500/30',
+    HIGH: 'bg-red-500/12 text-red-700 dark:text-red-300 ring-1 ring-red-500/25',
   }
-  return <span className={`chip ${styles[severity] || 'bg-stone-100 text-stone-600'}`}>{severity}</span>
+  return <span className={`chip ${styles[severity] || 'bg-muted text-muted-foreground ring-1 ring-border'}`}>{severity}</span>
 }

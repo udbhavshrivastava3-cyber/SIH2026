@@ -127,7 +127,7 @@ export default function Onboarding() {
                     className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
                       form.stage === s
                         ? 'border-primary-500 bg-primary-50 text-primary-700'
-                        : 'border-stone-200 bg-white text-stone-600'
+                        : 'border-border bg-card text-foreground'
                     }`}>
               {t(`onboarding.stage_${s}`)}
             </button>
@@ -235,7 +235,7 @@ export default function Onboarding() {
   return (
     <div className="max-w-lg mx-auto">
       <h1 className="text-xl font-bold mb-1">{t('onboarding.title')}</h1>
-      <p className="text-sm text-stone-500 mb-4">{t('onboarding.step', { n: step + 1, total: LAST + 1 })}</p>
+      <p className="text-sm text-muted-foreground mb-4">{t('onboarding.step', { n: step + 1, total: LAST + 1 })}</p>
 
       {/* progress */}
       <div className="mb-5 flex gap-1.5">

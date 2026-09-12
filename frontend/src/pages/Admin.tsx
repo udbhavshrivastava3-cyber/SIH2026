@@ -45,7 +45,7 @@ export default function Admin() {
         ].map(([label, value]) => (
           <div key={String(label)} className="card text-center">
             <div className="text-2xl font-extrabold text-primary-700">{String(value)}</div>
-            <div className="text-xs text-stone-500">{String(label)}</div>
+            <div className="text-xs text-muted-foreground">{String(label)}</div>
           </div>
         ))}
       </div>
@@ -55,11 +55,11 @@ export default function Admin() {
         <div className="card">
           <h2 className="font-semibold mb-2">{t('admin.system_health')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
-            <div className="rounded-xl bg-stone-50 px-3 py-2">
+            <div className="rounded-xl bg-muted/60 px-3 py-2">
               Database: <b className={health.database === 'ok' ? 'text-green-600' : 'text-red-600'}>{health.database}</b>
             </div>
-            <div className="rounded-xl bg-stone-50 px-3 py-2">LLM: <b>{health.llm_provider}</b></div>
-            <div className="rounded-xl bg-stone-50 px-3 py-2">Env: <b>{health.env}</b></div>
+            <div className="rounded-xl bg-muted/60 px-3 py-2">LLM: <b>{health.llm_provider}</b></div>
+            <div className="rounded-xl bg-muted/60 px-3 py-2">Env: <b>{health.env}</b></div>
           </div>
         </div>
       )}
@@ -75,7 +75,7 @@ export default function Admin() {
           {usage.by_purpose?.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-3">
               {usage.by_purpose.map((p: { purpose: string; count: number }) => (
-                <span key={p.purpose} className="chip bg-stone-100 text-stone-600">{p.purpose}: {p.count}</span>
+                <span key={p.purpose} className="chip bg-muted text-foreground">{p.purpose}: {p.count}</span>
               ))}
             </div>
           )}

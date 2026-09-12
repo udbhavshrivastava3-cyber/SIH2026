@@ -214,9 +214,9 @@ export default function Financials() {
                 [t('financials.working_capital'), inr(r.working_capital_requirement)],
                 [t('financials.funding_gap'), inr(r.funding_gap)],
               ].map(([label, value]) => (
-                <div key={String(label)} className="rounded-xl bg-stone-50 px-3 py-2">
-                  <div className="text-xs text-stone-500">{label}</div>
-                  <div className="font-bold text-stone-800">{value}</div>
+                <div key={String(label)} className="rounded-xl bg-muted/60 px-3 py-2">
+                  <div className="text-xs text-muted-foreground">{label}</div>
+                  <div className="font-bold text-foreground">{value}</div>
                 </div>
               ))}
             </div>
@@ -261,8 +261,8 @@ export default function Financials() {
             {scenarioData.length > 0 && (
               <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
                 {scenarioData.map((s) => (
-                  <div key={s.name} className="rounded-xl bg-stone-50 py-2">
-                    <div className="text-xs text-stone-500">{s.name}</div>
+                  <div key={s.name} className="rounded-xl bg-muted/60 py-2">
+                    <div className="text-xs text-muted-foreground">{s.name}</div>
                     <div className={`font-bold ${s.profit >= 0 ? 'text-green-700' : 'text-red-600'}`}>{inr(s.profit)}</div>
                   </div>
                 ))}
@@ -290,7 +290,7 @@ export default function Financials() {
                   {loan.weak_areas?.length > 0 && (
                     <div className="mb-1 text-amber-700">⚠️ {t('financials.loan_weak')}: {loan.weak_areas.join(', ')}</div>
                   )}
-                  <ul className="list-disc list-inside text-stone-600">
+                  <ul className="list-disc list-inside text-foreground">
                     {loan.recommendations?.slice(0, 4).map((rec: string, i: number) => <li key={i}>{rec}</li>)}
                   </ul>
                   <div className="mt-2 text-[11px] text-stone-400">{loan.disclaimer}</div>
@@ -319,13 +319,13 @@ export default function Financials() {
                     [t('financials.funding_total'), inr(funding.total_requirement)],
                     [t('financials.funding_gap'), inr(funding.funding_gap)],
                   ].map(([label, value]) => (
-                    <div key={String(label)} className="rounded-xl bg-stone-50 px-3 py-2">
-                      <div className="text-xs text-stone-500">{label}</div>
-                      <div className="font-bold text-stone-800">{value}</div>
+                    <div key={String(label)} className="rounded-xl bg-muted/60 px-3 py-2">
+                      <div className="text-xs text-muted-foreground">{label}</div>
+                      <div className="font-bold text-foreground">{value}</div>
                     </div>
                   ))}
                 </div>
-                <ul className="mt-3 text-xs text-stone-500 list-disc list-inside">
+                <ul className="mt-3 text-xs text-muted-foreground list-disc list-inside">
                   {Object.values(funding.rationale || {}).map((r: any, i: number) => <li key={i}>{String(r)}</li>)}
                 </ul>
               </>
@@ -339,7 +339,7 @@ export default function Financials() {
               <div className="flex gap-1.5">
                 {[3, 6, 12].map((m) => (
                   <button key={m}
-                          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${months === m ? 'bg-primary-600 text-white' : 'bg-stone-100 text-stone-600'}`}
+                          className={`rounded-lg px-3 py-1.5 text-sm font-medium ${months === m ? 'bg-primary-600 text-white' : 'bg-muted text-foreground'}`}
                           onClick={() => setMonths(m)}>
                     {t(`financials.cash_${m}`)}
                   </button>
@@ -385,7 +385,7 @@ export default function Financials() {
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-stone-500 border-b">
+                    <tr className="text-left text-xs text-muted-foreground border-b">
                       <th className="py-1.5">{t('financials.month')}</th>
                       <th>{t('financials.opening')}</th>
                       <th>{t('financials.inflow')}</th>
@@ -395,7 +395,7 @@ export default function Financials() {
                   </thead>
                   <tbody>
                     {cfRows.map((row: { month: number; opening_cash: number; cash_inflow: number; cash_outflow: number; closing_cash: number; negative: boolean }) => (
-                      <tr key={row.month} className={`border-b border-stone-100 ${row.negative ? 'bg-red-50' : ''}`}>
+                      <tr key={row.month} className={`border-b border-border ${row.negative ? 'bg-red-50' : ''}`}>
                         <td className="py-1.5">{row.month}</td>
                         <td>{inr(row.opening_cash)}</td>
                         <td>{inr(row.cash_inflow)}</td>

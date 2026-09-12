@@ -68,7 +68,7 @@ export default function Reports() {
           </div>
           <div className="flex-1">
             <h2 className="font-semibold">{t('reports.business_plan')}</h2>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Executive summary, financials, cash flow, risks, schemes, action plan.
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function Reports() {
         </button>
       </div>
 
-      <div className="card bg-stone-50 text-xs text-stone-500">
+      <div className="card bg-muted/60 text-xs text-muted-foreground">
         Financial numbers in the PDF come directly from the deterministic financial engine —
         never from the AI. The AI only writes explanations.
       </div>

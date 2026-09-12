@@ -1,21 +1,26 @@
 /* ============================================================
    Gramin Udyam Mitra — diagram design system
    Shared by all diagram HTML pages rendered via headless Chrome.
+   High-resolution optimized for crisp PDF/PPT output (300 DPI target)
    ============================================================ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
   font-family: "Segoe UI", "Segoe UI Variable", "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .canvas {
   position: relative;
   overflow: hidden;
+  /* Sharper background for high-res output */
   background:
     radial-gradient(1200px 600px at 85% -10%, rgba(124, 58, 237, 0.07), transparent 60%),
     radial-gradient(1000px 500px at -5% 105%, rgba(13, 148, 136, 0.07), transparent 55%),
     linear-gradient(180deg, #ffffff 0%, #f6f7fb 100%);
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }
 
 /* ---------- title block ---------- */
@@ -25,7 +30,11 @@ html, body {
   border-radius: 4px;
   background: linear-gradient(180deg, #4f46e5, #7c3aed);
 }
-.titlebar h1 { font-size: 23px; font-weight: 700; color: #0f172a; letter-spacing: -0.2px; }
+.titlebar h1 { 
+  font-size: 23px; font-weight: 700; color: #0f172a; 
+  letter-spacing: -0.2px; 
+  text-rendering: optimizeLegibility;
+}
 .titlebar p  { font-size: 13px; color: #475569; margin-top: 3px; }
 .titlebar .kicker {
   font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
@@ -38,8 +47,13 @@ html, body {
   border-radius: 14px;
   padding: 12px 18px;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
+  /* Crisp borders */
+  border: 1px solid rgba(0,0,0,0.08);
 }
-.box .bt { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.box .bt { 
+  font-size: 15px; font-weight: 700; line-height: 1.25; 
+  text-rendering: optimizeLegibility;
+}
 .box .bs { font-size: 11.5px; line-height: 1.5; margin-top: 4px; opacity: 0.92; }
 
 /* layer colour variants */

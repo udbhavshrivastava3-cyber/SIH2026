@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    app_name: str = "Gramin Udyam Mitra"
+    app_name: str = "ArthYukti"
     env: str = "dev"
     secret_key: str = "change_me_dev_secret_key_for_local_only"
     access_token_expire_minutes: int = 1440

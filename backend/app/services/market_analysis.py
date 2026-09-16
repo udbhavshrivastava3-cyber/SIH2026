@@ -129,7 +129,7 @@ def build_market_context(business) -> dict:
             "competitor_count": "NO DATA — user must enter known competitors",
         },
         "honesty_note": (
-            "Gramin Udyam Mitra never invents local statistics. "
+            "ArthYukti never invents local statistics. "
             "Figures shown as ESTIMATED come only from your own inputs; "
             "items marked AI INFERENCE are suggestions to verify on the ground."
         ),

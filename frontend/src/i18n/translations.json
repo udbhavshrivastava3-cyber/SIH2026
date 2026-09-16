@@ -1,6 +1,6 @@
 {
   "en": {
-    "app": { "name": "Gramin Udyam Mitra", "tagline": "Your AI Business Advisor" },
+    "app": { "name": "ArthYukti", "tagline": "Your AI Business Advisor" },
     "nav": {
       "dashboard": "Dashboard", "business": "My Business", "advisor": "AI Advisor",
       "financials": "Financials", "market": "Market", "schemes": "Schemes",
@@ -201,7 +201,7 @@
     }
   },
   "hi": {
-    "app": { "name": "ग्रामीण उद्यम मित्र", "tagline": "आपका AI व्यापार सलाहकार" },
+    "app": { "name": "ArthYukti", "tagline": "आपका AI व्यापार सलाहकार" },
     "nav": {
       "dashboard": "डैशबोर्ड", "business": "मेरा व्यापार", "advisor": "AI सलाहकार",
       "financials": "आर्थिक", "market": "बाज़ार", "schemes": "योजनाएँ",

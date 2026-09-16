@@ -6,7 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   Design tokens — Gramin Udyam Mitra
+   Design tokens — ArthYukti
    oklch palette: deep emerald brand, warm-neutral surfaces,
    amber accent. Dark mode via `.dark` class on <html>.
    ============================================================ */

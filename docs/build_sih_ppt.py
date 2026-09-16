@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Builds 'SIH2026-Presentation-GUM-Final.pptx' from the official SIH 2026 template
+Builds 'SIH2026-Presentation-ArthYukti-Final.pptx' from the official SIH 2026 template
 (docs/diagrams/SIH2026-Presentation-(1).pptx).
 
 EXACTLY 6 SLIDES (SIH max limit, including title):
@@ -26,8 +26,8 @@ from pptx.oxml.ns import qn
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIAG = os.path.join(HERE, "diagrams")
 SRC = os.path.join(DIAG, "SIH2026-Presentation-(1).pptx")
-OUT = os.path.join(DIAG, "SIH2026-Presentation-GUM-Final.pptx")
-OUT_PDF = os.path.join(DIAG, "SIH2026-Presentation-GUM-Final.pdf")
+OUT = os.path.join(DIAG, "SIH2026-Presentation-ArthYukti-Final.pptx")
+OUT_PDF = os.path.join(DIAG, "SIH2026-Presentation-ArthYukti-Final.pdf")
 
 prs = Presentation(SRC)
 S = prs.slides
@@ -179,7 +179,7 @@ for sh in s1.shapes:
 
 # ============================================================ SLIDE 2 =======
 s2 = slide_by_title("IDEA TITLE")
-set_title(s2, "IDEA TITLE – GRAMIN UDYAM MITRA (GUM)")
+set_title(s2, "IDEA TITLE – ARTHYUKTI")
 
 tables = [sh for sh in s2.shapes if sh.has_table]
 tables.sort(key=lambda sh: sh.left)
@@ -380,12 +380,12 @@ for sh in s_impact.shapes:
         ipara("National Contribution: ",
               "Boost to rural GDP, financial inclusion and formalization of the informal rural economy — aligned with Digital India, Bhashini and ONDC.")
 
-# prototype screenshots (right column) — dashboard_new.png - LARGER for clarity
+# prototype screenshots (right column) — dashboard.png - LARGER for clarity
 cap_y = 1.42
 c1 = add_textbox(s_impact, 7.55, cap_y, 5.3, 0.25)
 style(c1.text_frame, "Command Dashboard — health, loan-readiness, cash flow",
       10, True, BLUE)
-add_pic(s_impact, os.path.join(DIAG, "dashboard_new.png"),
+add_pic(s_impact, os.path.join(DIAG, "dashboard.png"),
         7.55, 1.68, w=5.20)           # Increased from 5.0 -> 5.20
 c2 = add_textbox(s_impact, 7.55, 4.08, 5.3, 0.25)
 style(c2.text_frame, "RAG-grounded AI Advisor — cited answers, voice, multilingual",

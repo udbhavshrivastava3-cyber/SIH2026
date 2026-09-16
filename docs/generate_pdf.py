@@ -1,6 +1,6 @@
-"""Generate the technical documentation PDF for Gramin Udyam Mitra.
+"""Generate the technical documentation PDF for ArthYukti.
 
-Produces: docs/Gramin_Udyam_Mitra_Technical_Documentation.pdf
+Produces: docs/ArthYukti_Technical_Documentation.pdf
 
 Run:  python docs/generate_pdf.py
 Requires: reportlab, matplotlib (for the DejaVu font used to render \u20b9)
@@ -25,7 +25,7 @@ from reportlab.platypus.tableofcontents import TableOfContents
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIAGRAMS = os.path.join(HERE, "diagrams")
-OUT = os.path.join(HERE, "Gramin_Udyam_Mitra_Technical_Documentation.pdf")
+OUT = os.path.join(HERE, "ArthYukti_Technical_Documentation.pdf")
 
 # ------------------------------------------------------------------ fonts
 # Register DejaVu Sans (ships with matplotlib) so the \u20b9 glyph renders.
@@ -185,7 +185,7 @@ class Doc(BaseDocTemplate):
         canvas.rect(0, A4[1] * 0.30, A4[0], A4[1] * 0.06, stroke=0, fill=1)
         canvas.setFillColor(colors.white)
         canvas.setFont("DejaVu-Bold", 30)
-        canvas.drawCentredString(A4[0] / 2, A4[1] * 0.79, "Gramin Udyam Mitra")
+        canvas.drawCentredString(A4[0] / 2, A4[1] * 0.79, "ArthYukti")
         canvas.setFont("DejaVu", 14)
         canvas.setFillColor(colors.HexColor("#e9d5ff"))
         canvas.drawCentredString(A4[0] / 2, A4[1] * 0.745,
@@ -211,7 +211,7 @@ class Doc(BaseDocTemplate):
         canvas.rect(0, A4[1] - 1.1 * cm, A4[0], 0.45 * cm, stroke=0, fill=1)
         canvas.setFont("DejaVu", 7.5)
         canvas.setFillColor(MUTED)
-        canvas.drawString(1.8 * cm, 0.75 * cm, "Gramin Udyam Mitra \u2014 Technical Documentation")
+        canvas.drawString(1.8 * cm, 0.75 * cm, "ArthYukti \u2014 Technical Documentation")
         canvas.drawRightString(A4[0] - 1.8 * cm, 0.75 * cm, f"Page {doc.page}")
         canvas.restoreState()
 
@@ -221,8 +221,8 @@ def build():
         OUT, pagesize=A4,
         leftMargin=1.8 * cm, rightMargin=1.8 * cm,
         topMargin=1.6 * cm, bottomMargin=1.6 * cm,
-        title="Gramin Udyam Mitra - Technical Documentation",
-        author="Gramin Udyam Mitra (SIH26091)",
+        title="ArthYukti - Technical Documentation",
+        author="ArthYukti (SIH26091)",
     )
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="main")
     doc.addPageTemplates([
@@ -244,7 +244,7 @@ def build():
     # ============================================================ 1
     story.append(H1("1. Executive Summary"))
     story.append(P(
-        "<b>Gramin Udyam Mitra</b> (\u201cRural Enterprise Friend\u201d) is a full-stack web application "
+        "<b>ArthYukti</b> (from Sanskrit \u201cartha\u201d, wealth, and \u201cyukti\u201d, strategy) is a full-stack web application "
         "built for Smart India Hackathon 2024 (project 26091). It helps rural Indian micro-entrepreneurs "
         "\u2014 food processors, tailors, dairy and agriculture units, handicraft makers \u2014 start, run and "
         "grow a business. The product combines a mobile-first React frontend with a Python FastAPI backend "
@@ -377,7 +377,7 @@ def build():
     story.append(H1("5. Backend Deep Dive"))
     story.append(H2("5.1 FastAPI application factory"))
     story.append(CODE(
-        "app = FastAPI(title=\"Gramin Udyam Mitra\", version=\"1.0.0\")\n"
+        "app = FastAPI(title=\"ArthYukti\", version=\"1.0.0\")\n"
         "install_rate_limiter(app)              # slowapi, in-memory or Redis-backed\n"
         "app.add_middleware(GZipMiddleware, minimum_size=500)\n"
         "app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, ...)\n"
@@ -786,7 +786,7 @@ def build():
     # ============================================================ 19
     story.append(H1("19. Conclusion"))
     story.append(P(
-        "Gramin Udyam Mitra demonstrates a production-grade pattern for trustworthy AI in a high-stakes domain: "
+        "ArthYukti demonstrates a production-grade pattern for trustworthy AI in a high-stakes domain: "
         "deterministic engines own every number, the LLM is confined to grounded advice with structured output "
         "and safe fallbacks, data provenance is labelled on every figure, and the whole system degrades "
         "gracefully when any external service is unavailable. The result is an assistant rural entrepreneurs can "

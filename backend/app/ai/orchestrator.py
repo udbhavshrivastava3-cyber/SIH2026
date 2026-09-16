@@ -165,7 +165,7 @@ def _advisor_prompt(db: Session, business, financial_result: dict | None, questi
     lang_map = {"en": "English", "hi": "Hindi (Devanagari script)", "hinglish": "Hinglish (Hindi in Roman script)"}
     lang_name = lang_map.get(language, "English")
 
-    system = f"""You are 'Gramin Udyam Mitra', a careful business advisor for rural Indian micro-entrepreneurs.
+    system = f"""You are 'ArthYukti', a careful business advisor for rural Indian micro-entrepreneurs.
 {SAFETY_RULES}
 
 BUSINESS CONTEXT (facts from the user's profile and the deterministic financial engine):

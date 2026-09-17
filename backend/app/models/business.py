@@ -39,6 +39,9 @@ class Business(Base):
     current_problems: Mapped[str] = mapped_column(Text, nullable=True)
     goals: Mapped[str] = mapped_column(Text, nullable=True)
     funding_requirement: Mapped[float] = mapped_column(Float, default=0.0)
+    # Map coordinates (optional): set from the Market/Onboarding map picker.
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     extra: Mapped[dict] = mapped_column(JSON, nullable=True, default=dict)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -65,6 +68,9 @@ class Competitor(Base):
     product: Mapped[str] = mapped_column(String(200), nullable=True)
     price: Mapped[float] = mapped_column(Float, nullable=True)
     location: Mapped[str] = mapped_column(String(200), nullable=True)
+    # Resolved coordinates so the competitor actually appears on the market map.
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     strength: Mapped[str] = mapped_column(Text, nullable=True)
     weakness: Mapped[str] = mapped_column(Text, nullable=True)
     differentiator: Mapped[str] = mapped_column(Text, nullable=True)

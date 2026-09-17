@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Lightbulb, Rocket, Store, TrendingUp, AlertTriangle, Building2 } from 'lucide-react'
 import { api, friendlyError } from '../api/client'
 import { Spinner } from '../components/Spinner'
+import MapPicker from '../components/MapPicker'
 import { useBusiness } from '../context/BusinessContext'
 
 interface BusinessForm {
@@ -25,12 +26,15 @@ interface BusinessForm {
   current_problems: string
   goals: string
   funding_requirement: number | string
+  latitude: number | null
+  longitude: number | null
 }
 
 const EMPTY: BusinessForm = {
   name: '', description: '', stage: '', category_id: null, state: '', district: '', block: '', village: '',
   products_services: '', investment_available: '', monthly_sales: '', monthly_expenses: '',
   customers_per_month: '', employees: '', current_problems: '', goals: '', funding_requirement: '',
+  latitude: null, longitude: null,
 }
 
 const STAGES = [
@@ -100,6 +104,8 @@ export default function Onboarding() {
         current_problems: existing.current_problems || '',
         goals: existing.goals || '',
         funding_requirement: existing.funding_requirement || '',
+        latitude: existing.latitude ?? null,
+        longitude: existing.longitude ?? null,
       })
     }
   }, [isSuccess, existing?.id, isNew, currentBiz?.id])
@@ -131,6 +137,8 @@ export default function Onboarding() {
         customers_per_month: num(form.customers_per_month),
         employees: num(form.employees),
         funding_requirement: num(form.funding_requirement),
+        latitude: form.latitude,
+        longitude: form.longitude,
       })
       refreshAll()
       navigate('/')
@@ -201,6 +209,19 @@ export default function Onboarding() {
           <label className="label" htmlFor="biz-village">{t('onboarding.village')}</label>
           <input id="biz-village" className="input" value={form.village} onChange={(e) => set('village', e.target.value)} />
         </div>
+      </div>
+      <div>
+        <label className="label">{t('onboarding.map_pin')}</label>
+        <MapPicker
+          height={260}
+          lat={form.latitude}
+          lon={form.longitude}
+          showLocateMe={false}
+          onPick={(lat, lon) => setForm((f) => ({ ...f, latitude: lat, longitude: lon }))}
+        />
+        {form.latitude != null && form.longitude != null && (
+          <p className="mt-1.5 text-xs font-medium text-success">✓ {t('onboarding.map_pin_set')}</p>
+        )}
       </div>
       <p className="text-sm text-muted-foreground">{t('onboarding.map_note')}</p>
     </div>,

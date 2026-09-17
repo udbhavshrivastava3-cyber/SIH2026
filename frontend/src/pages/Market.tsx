@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Plus, ThumbsUp, ThumbsDown, Lightbulb, ShieldAlert } from 'lucide-react'
+import { Crosshair, Plus, ThumbsUp, ThumbsDown, Lightbulb, ShieldAlert } from 'lucide-react'
 import { api, friendlyError } from '../api/client'
 import { LoadingCard } from '../components/Spinner'
 import { ErrorState, EmptyState } from '../components/ErrorState'
 import { ScoreRing } from '../components/ScoreRing'
-import MapPicker from '../components/MapPicker'
+import MapPicker, { type MapMarker } from '../components/MapPicker'
 import { inr } from '../utils/format'
 import { useBusiness } from '../context/BusinessContext'
 
@@ -22,7 +22,17 @@ export default function Market() {
   const qc = useQueryClient()
   const { business, bizId } = useBusiness()
   const [showForm, setShowForm] = useState(false)
+  const [savingPin, setSavingPin] = useState(false)
+  const [pinSaved, setPinSaved] = useState(false)
+  const [pinError, setPinError] = useState('')
+  const [locatingId, setLocatingId] = useState<number | null>(null)
   const [comp, setComp] = useState({ name: '', product: '', price: '', location: '', strength: '', weakness: '', differentiator: '' })
+
+  const fullBiz = useQuery({
+    queryKey: ['business-detail', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}`)).data,
+    enabled: bizId > 0,
+  })
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['market', bizId],
@@ -55,19 +65,75 @@ export default function Market() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['competitors'] }),
   })
 
+  const setCompCoords = useMutation({
+    mutationFn: async ({ id, lat, lon }: { id: number; lat: number; lon: number }) => {
+      const current = (comps || []).find((c: { id: number }) => c.id === id)
+      await api.put(`/business/${bizId}/competitors/${id}`, {
+        name: current?.name ?? '',
+        product: current?.product ?? null,
+        price: current?.price ?? null,
+        location: current?.location ?? null,
+        strength: current?.strength ?? null,
+        weakness: current?.weakness ?? null,
+        differentiator: current?.differentiator ?? null,
+        latitude: lat,
+        longitude: lon,
+      })
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['competitors'] }),
+  })
+
+  const saveBizPin = useMutation({
+    mutationFn: async ({ lat, lon }: { lat: number; lon: number }) =>
+      (await api.put(`/geo/business/${bizId}/location`, { latitude: lat, longitude: lon })).data,
+    onSuccess: () => {
+      setPinSaved(true)
+      setPinError('')
+      qc.invalidateQueries({ queryKey: ['business-detail'] })
+      setTimeout(() => setPinSaved(false), 2500)
+    },
+    onError: (e) => setPinError(friendlyError(e)),
+  })
+
+  const onMapPick = (lat: number, lon: number) => {
+    setPinError('')
+    saveBizPin.mutate({ lat, lon })
+  }
+
+  const locateComp = async (c: { id: number; name: string; location?: string }) => {
+    const q = (c.location || '').trim()
+    if (q.length < 2) return
+    setLocatingId(c.id)
+    setPinError('')
+    try {
+      const res = await api.get('/geo/search', { params: { q: q.includes(',') ? q : `${q}, ${fullBiz.data?.state || ''}`, limit: 1 } })
+      const hit = res.data?.results?.[0]
+      if (hit) {
+        setCompCoords.mutate({ id: c.id, lat: hit.lat, lon: hit.lon })
+      } else {
+        setPinError(t('market.map_no_results'))
+      }
+    } catch (e) {
+      setPinError(friendlyError(e))
+    } finally {
+      setLocatingId(null)
+    }
+  }
+
   if (bizId === 0) return <ErrorState message={t('dashboard.no_business')} />
   if (isLoading) return <LoadingCard />
   if (error) return <ErrorState message={friendlyError(error)} onRetry={refetch} />
 
   const swot = data?.swot || { strengths: [], weaknesses: [], opportunities: [], threats: [] }
 
-  // Competitor location pins — resolved from the text the user recorded.
-  const pins = (comps || [])
-    .filter((c: { location?: string }) => (c.location || '').trim().length > 2)
-    .map((c: { id: number; name: string; location?: string }) => ({
-      id: c.id,
-      name: c.name,
-      location: c.location as string,
+  // Business pin (persisted coordinates) + competitor pins with resolved coordinates.
+  const bizLat = fullBiz.data?.latitude ?? null
+  const bizLon = fullBiz.data?.longitude ?? null
+  const markers: MapMarker[] = (comps || [])
+    .filter((c: { latitude?: number | null; longitude?: number | null }) =>
+      c.latitude != null && c.longitude != null)
+    .map((c: { id: number; name: string; latitude: number; longitude: number }) => ({
+      lat: c.latitude, lon: c.longitude, label: `${c.name} — ${t('market.competitor_pin')}`, kind: 'competitor' as const,
     }))
 
   return (
@@ -132,16 +198,27 @@ export default function Market() {
 
       {/* Map */}
       <div className="card">
-        <h2 className="text-base font-semibold">{t('market.map_title')}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">{t('market.map_title')}</h2>
+          {(bizLat != null && bizLon != null) && (
+            <span className="chip bg-primary/10 text-primary">📍 {t('market.map_location_saved')}</span>
+          )}
+        </div>
+        {pinSaved && <p className="mt-2 text-xs font-medium text-success">✓ {t('market.map_picked')}</p>}
+        {pinError && <p className="mt-2 text-xs text-destructive">{pinError}</p>}
         <div className="mt-3">
           <MapPicker
-            height={300}
-            markers={[]}
+            height={340}
+            lat={bizLat}
+            lon={bizLon}
+            onPick={onMapPick}
+            markers={markers}
           />
         </div>
-        {pins.length > 0 && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            📍 {pins.length} {t('market.competitors').toLowerCase()} — {t('market.competitors_shown_note')}
+        <p className="mt-2 text-xs text-muted-foreground">{t('market.map_click_to_save')}</p>
+        {markers.length > 0 && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            📍 {markers.length} {t('market.competitors').toLowerCase()} — {t('market.competitors_shown_note')}
           </p>
         )}
       </div>
@@ -182,7 +259,7 @@ export default function Market() {
           <EmptyState icon="🏪" message={t('market.no_competitors')} />
         ) : (
           <div className="grid gap-2.5 md:grid-cols-2">
-            {comps.map((c: { id: number; name: string; product?: string; price?: number; location?: string; strength?: string; weakness?: string; differentiator?: string }) => (
+            {comps.map((c: { id: number; name: string; product?: string; price?: number; location?: string; latitude?: number | null; longitude?: number | null; strength?: string; weakness?: string; differentiator?: string }) => (
               <div key={c.id} className="rounded-lg border p-3.5">
                 <div className="flex justify-between items-start gap-2">
                   <div>
@@ -199,6 +276,23 @@ export default function Market() {
                   {c.strength && <div className="text-success">💪 {c.strength}</div>}
                   {c.weakness && <div className="text-destructive">⚠️ {c.weakness}</div>}
                   {c.differentiator && <div className="text-primary">✨ {c.differentiator}</div>}
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">
+                  {c.latitude != null && c.longitude != null ? (
+                    <span className="text-xs font-medium text-primary">📍 {t('market.on_map')}</span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">{t('market.not_on_map')}</span>
+                  )}
+                  {c.location && c.latitude == null && (
+                    <button
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      disabled={locatingId === c.id}
+                      onClick={() => locateComp(c)}
+                    >
+                      <Crosshair size={12} className={locatingId === c.id ? 'animate-spin' : ''} />
+                      {t('market.locate')}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

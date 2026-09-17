@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -6,7 +7,7 @@ import {
 } from 'recharts'
 import {
   ArrowRight, Wallet, Activity, ArrowUpRight, ArrowDownRight, Minus,
-  Sparkles, Lightbulb, AlertTriangle, TrendingUp, Send,
+  Send, MapPin, CheckCircle2,
 } from 'lucide-react'
 import { api, friendlyError } from '../api/client'
 import { useAuth } from '../context/AuthContext'
@@ -14,6 +15,7 @@ import { useBusiness } from '../context/BusinessContext'
 import { ScoreRing, SeverityChip } from '../components/ScoreRing'
 import { LoadingCard } from '../components/Spinner'
 import { ErrorState, EmptyState } from '../components/ErrorState'
+import MapPicker, { type MapMarker } from '../components/MapPicker'
 import { inr } from '../utils/format'
 import { getLanguage } from '../i18n'
 
@@ -26,6 +28,7 @@ const QUICK_PROMPTS = [0, 1, 5]
 
 export default function Dashboard() {
   const { t } = useTranslation()
+  const qc = useQueryClient()
   const { fullName } = useAuth()
   const navigate = useNavigate()
   const { business, bizId } = useBusiness()
@@ -68,6 +71,29 @@ export default function Dashboard() {
     queryFn: async () => (await api.get(`/business/${bizId}/risks`)).data,
     enabled: hasBusiness,
   })
+
+  // Map data: persisted business coordinates + competitor pins (Market page
+  // shares the same data via query keys, so both stay in sync).
+  const { data: fullBiz } = useQuery({
+    queryKey: ['business-detail', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}`)).data,
+    enabled: hasBusiness,
+  })
+  const { data: comps } = useQuery({
+    queryKey: ['competitors', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/competitors`)).data,
+    enabled: hasBusiness,
+  })
+  const saveMapPin = useMutation({
+    mutationFn: async ({ lat, lon }: { lat: number; lon: number }) =>
+      (await api.put(`/geo/business/${bizId}/location`, { latitude: lat, longitude: lon })).data,
+    onSuccess: () => {
+      setPinJustSaved(true)
+      qc.invalidateQueries({ queryKey: ['business-detail'] })
+      setTimeout(() => setPinJustSaved(false), 2500)
+    },
+  })
+  const [pinJustSaved, setPinJustSaved] = useState(false)
 
   if (!hasBusiness) {
     return (
@@ -112,8 +138,6 @@ export default function Dashboard() {
     )
   }
 
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'ai_greeting_morning' : hour < 17 ? 'ai_greeting_afternoon' : 'ai_greeting_evening'
   const firstName = (fullName || '').split(' ')[0]
 
   const snapshot = projection
@@ -130,20 +154,6 @@ export default function Dashboard() {
     revenue: h.monthly_revenue,
     profit: h.net_profit,
   }))
-
-  // AI panel insights derived strictly from real data
-  const insights: { icon: 'warn' | 'idea' | 'trend'; text: string }[] = []
-  if (projection) {
-    if (projection.profit_margin < 10 && projection.profit_margin >= 0) {
-      insights.push({ icon: 'warn', text: `${t('dashboard.profit_margin')}: ${projection.profit_margin}%` })
-    }
-    if (projection.net_profit < 0) {
-      insights.push({ icon: 'warn', text: t('financials.cash_warning', { months: '—' }).replace(/[^.]*(month|महीन)/, '').trim() })
-    }
-  }
-  if (risksData?.risks?.[0]) {
-    insights.push({ icon: 'idea', text: risksData.risks[0].mitigation })
-  }
 
   return (
     <div className="space-y-5">
@@ -257,57 +267,67 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* AI Business Advisor panel */}
-      <div className="card border-l-4 border-l-primary">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Market Map — same live map as the Market page */}
+      <div className="card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <div className="icon-tile bg-primary text-primary-foreground">
-              <Sparkles size={18} />
+            <div className="icon-tile bg-primary/10 text-primary">
+              <MapPin size={18} />
             </div>
             <div>
-              <h2 className="text-base font-semibold">{t('dashboard.ai_advisor')}</h2>
-              <p className="text-sm text-muted-foreground">
-                {t(greeting, { name: firstName })} {t('dashboard.ai_based_on_data')}
-              </p>
+              <h2 className="text-base font-semibold">{t('dashboard.map_title')}</h2>
+              <p className="text-sm text-muted-foreground">{t('dashboard.map_sub')}</p>
             </div>
           </div>
-          <button className="btn-secondary !py-2" onClick={() => navigate('/advisor')}>
-            {t('dashboard.view_insights')} <ArrowRight size={15} />
-          </button>
-        </div>
-
-        {insights.length > 0 && (
-          <ul className="mt-3 space-y-1.5">
-            {insights.slice(0, 3).map((ins, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm">
-                {ins.icon === 'warn' ? (
-                  <AlertTriangle size={15} className="mt-0.5 shrink-0 text-saffron-600 dark:text-saffron-400" />
-                ) : ins.icon === 'idea' ? (
-                  <Lightbulb size={15} className="mt-0.5 shrink-0 text-primary" />
-                ) : (
-                  <TrendingUp size={15} className="mt-0.5 shrink-0 text-primary" />
-                )}
-                <span>{ins.text}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Quick prompts — wired to the real advisor */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {QUICK_PROMPTS.map((i) => (
-            <button
-              key={i}
-              className="chip border bg-card !py-1.5 !px-3 text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
-              onClick={() => navigate('/advisor', { state: { prompt: t(`advisor.suggestions.${i}`, { lng: lang }) } })}
-            >
-              {t(`advisor.suggestions.${i}`, { lng: lang })}
+          <div className="flex items-center gap-2">
+            {pinJustSaved && (
+              <span className="chip bg-success/10 text-success"><CheckCircle2 size={12} className="mr-1" />{t('dashboard.map_saved')}</span>
+            )}
+            {(fullBiz?.latitude != null && fullBiz?.longitude != null) && !pinJustSaved && (
+              <span className="chip bg-primary/10 text-primary">📍 {t('market.map_location_saved')}</span>
+            )}
+            <button className="btn-secondary !py-2" onClick={() => navigate('/market')}>
+              {t('dashboard.map_open_market')} <ArrowRight size={15} />
             </button>
-          ))}
-          <Link to="/advisor" className="chip bg-primary !py-1.5 !px-3 text-primary-foreground">
-            <Send size={12} className="mr-1" /> {t('dashboard.ask_button')}
-          </Link>
+          </div>
         </div>
+        <div className="mt-3">
+          <MapPicker
+            height={300}
+            lat={fullBiz?.latitude ?? null}
+            lon={fullBiz?.longitude ?? null}
+            onPick={(lat, lon) => saveMapPin.mutate({ lat, lon })}
+            markers={((comps || []) as { id: number; name: string; latitude?: number | null; longitude?: number | null }[])
+              .filter((c) => c.latitude != null && c.longitude != null)
+              .map((c) => ({ lat: c.latitude as number, lon: c.longitude as number,
+                             label: `${c.name} — ${t('market.competitor_pin')}`, kind: 'competitor' as const }))}
+          />
+        </div>
+        {((comps || []) as { latitude?: number | null }[]).filter((c) => c.latitude != null).length === 0 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('dashboard.map_no_competitors')}{" "}
+            <Link to="/market" className="font-semibold text-primary hover:underline">{t('market.add_competitor')}</Link>
+          </p>
+        )}
+      </div>
+
+      {/* AI advisor strip — quick prompts wired to the real advisor */}
+      <div className="card flex flex-wrap items-center gap-2">
+        <span className="chip bg-primary !py-1.5 !px-3 text-primary-foreground">
+          <Send size={12} className="mr-1" /> {t('dashboard.ai_advisor')}:
+        </span>
+        {QUICK_PROMPTS.map((i) => (
+          <button
+            key={i}
+            className="chip border bg-card !py-1.5 !px-3 text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
+            onClick={() => navigate('/advisor', { state: { prompt: t(`advisor.suggestions.${i}`, { lng: lang }) } })}
+          >
+            {t(`advisor.suggestions.${i}`, { lng: lang })}
+          </button>
+        ))}
+        <Link to="/advisor" className="chip bg-muted !py-1.5 !px-3 text-foreground">
+          {t('dashboard.ask_button')}
+        </Link>
       </div>
 
       {/* Next action + top risk */}

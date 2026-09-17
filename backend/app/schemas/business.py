@@ -24,6 +24,9 @@ class OnboardingIn(BaseModel):
     current_problems: str | None = Field(default=None, max_length=2000)
     goals: str | None = Field(default=None, max_length=2000)
     funding_requirement: float = Field(default=0, ge=0, le=1e11)
+    # Map coordinates (optional, from the map picker).
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
     # extra fields stored as JSON (documents, registrations, existing_debt)
     documents: dict | None = None
     registrations: list[str] | None = None
@@ -51,6 +54,8 @@ class BusinessOut(BaseModel):
     current_problems: str | None
     goals: str | None
     funding_requirement: float
+    latitude: float | None = None
+    longitude: float | None = None
     extra: dict | None
     is_demo: bool
     category_name: str | None = None
@@ -61,6 +66,8 @@ class CompetitorIn(BaseModel):
     product: str | None = Field(default=None, max_length=200)
     price: float | None = Field(default=None, ge=0)
     location: str | None = Field(default=None, max_length=200)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
     strength: str | None = None
     weakness: str | None = None
     differentiator: str | None = None

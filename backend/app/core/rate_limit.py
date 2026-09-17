@@ -87,8 +87,9 @@ def limit_auth() -> str:
 AUTH_LIMIT = "20/minute"
 CHAT_LIMIT = "30/minute"
 REPORT_LIMIT = "6/minute"
+GEO_LIMIT = "30/minute"
 
 __all__ = [
     "limiter", "install_rate_limiter", "APIRouter", "RateLimitExceeded",
-    "AUTH_LIMIT", "CHAT_LIMIT", "REPORT_LIMIT", "limit_auth",
+    "AUTH_LIMIT", "CHAT_LIMIT", "REPORT_LIMIT", "GEO_LIMIT", "limit_auth",
 ]

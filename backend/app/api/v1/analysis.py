@@ -5,9 +5,10 @@ from app.api.deps import get_user_business
 from app.core.database import get_db
 from app.financial.engine import compute_cashflow, compute_financials
 from app.models import (
-    ActionPlanItem, Business, FinancialInput, FundingPlan, LoanReadiness, MarketAnalysis,
-    RiskItem,
+    ActionPlanItem, Business, FinancialInput, FinancialProjection, FundingPlan, LoanReadiness,
+    MarketAnalysis, RiskItem,
 )
+from app.schemas.analysis import ActionItemIn
 from app.services.risk_engine import build_risk_assessment, overall_risk_level
 from app.services.scoring import compute_business_health, compute_loan_readiness
 from app.services.market_analysis import build_market_context, build_swot, compute_market_opportunity
@@ -208,18 +209,130 @@ def action_plan(business=Depends(get_user_business), db: Session = Depends(get_d
 
     items = generate_action_plan(business, fin, risk_list, loan)
 
-    # replace stored plan
+    # Preserve user-added custom items and completion state of matching engine
+    # items, then replace the engine-generated part of the stored plan.
+    existing = db.query(ActionPlanItem).filter(ActionPlanItem.business_id == business.id).all()
+    custom = [
+        {"timeframe": e.timeframe, "title": e.title, "description": e.description,
+         "measurable": e.measurable, "is_done": e.is_done, "is_custom": True}
+        for e in existing if e.is_custom
+    ]
+    done_titles = {e.title for e in existing if e.is_done}
     db.query(ActionPlanItem).filter(ActionPlanItem.business_id == business.id).delete()
     for it in items:
         db.add(ActionPlanItem(
             business_id=business.id, timeframe=it["timeframe"], title=it["title"],
             description=it["description"], measurable=it["measurable"],
+            is_done=it["title"] in done_titles,
         ))
+    for it in custom:
+        db.add(ActionPlanItem(business_id=business.id, **it))
     db.commit()
-    return {"items": items}
+
+    out = items + custom
+    return {"items": out}
+
+
+@router.post("/action-plan/items", response_model=None)
+def add_action_item(payload: ActionItemIn, business=Depends(get_user_business),
+                    db: Session = Depends(get_db)):
+    """Add a user-created action item (is_custom=True, never overwritten)."""
+    item = ActionPlanItem(
+        business_id=business.id, timeframe=payload.timeframe, title=payload.title,
+        description=payload.description, measurable=payload.measurable,
+        is_done=False, is_custom=True,
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return {
+        "id": item.id, "timeframe": item.timeframe, "title": item.title,
+        "description": item.description, "measurable": item.measurable,
+        "is_done": item.is_done, "is_custom": True,
+    }
+
+
+@router.patch("/action-plan/items/{item_id}")
+def update_action_item(item_id: int, payload: dict, business=Depends(get_user_business),
+                       db: Session = Depends(get_db)):
+    """Mark an action item done/undone (or edit its text)."""
+    item = db.get(ActionPlanItem, item_id)
+    if item is None or item.business_id != business.id:
+        raise HTTPException(status_code=404, detail="Action item not found")
+    if "is_done" in payload:
+        item.is_done = bool(payload["is_done"])
+    if "title" in payload and isinstance(payload["title"], str) and payload["title"].strip():
+        item.title = payload["title"].strip()[:250]
+    if "timeframe" in payload and isinstance(payload["timeframe"], str):
+        item.timeframe = payload["timeframe"][:20]
+    db.commit()
+    return {"ok": True, "id": item.id, "is_done": item.is_done}
+
+
+@router.delete("/action-plan/items/{item_id}")
+def delete_action_item(item_id: int, business=Depends(get_user_business), db: Session = Depends(get_db)):
+    item = db.get(ActionPlanItem, item_id)
+    if item is None or item.business_id != business.id:
+        raise HTTPException(status_code=404, detail="Action item not found")
+    db.delete(item)
+    db.commit()
+    return {"ok": True}
 
 
 @router.get("/schemes")
 @cached_analysis("schemes", ttl=1800)
 def schemes(business=Depends(get_user_business), db: Session = Depends(get_db)):
     return {"schemes": match_schemes(db, business)}
+
+
+@router.get("/trends")
+def trends(business=Depends(get_user_business), db: Session = Depends(get_db)):
+    """Real history only: derived from stored financial projections over time.
+
+    Returns per-metric trend arrows ONLY when at least two projections exist.
+    No fabricated data: with a single projection there is no trend, and the
+    response says so explicitly via `has_history: false`.
+    """
+    projections = (
+        db.query(FinancialProjection)
+        .filter(FinancialProjection.business_id == business.id)
+        .order_by(FinancialProjection.created_at.asc())
+        .all()
+    )
+    if len(projections) < 2:
+        return {"has_history": False, "metrics": {}}
+
+    def metric(key: str):
+        values = [
+            {"value": p.result.get(key), "at": str(p.created_at)}
+            for p in projections
+            if p.result and p.result.get(key) is not None
+        ]
+        if len(values) < 2:
+            return None
+        first, last = values[0]["value"], values[-1]["value"]
+        if first == 0:
+            direction = "up" if last > 0 else ("down" if last < 0 else "flat")
+            change_pct = None
+        else:
+            change_pct = round((last - first) / abs(first) * 100, 1)
+            direction = "up" if change_pct > 0 else ("down" if change_pct < 0 else "flat")
+        return {"first": first, "latest": last, "change_pct": change_pct, "direction": direction}
+
+    metrics = {}
+    for key in ("monthly_revenue", "net_profit", "profit_margin", "fixed_costs", "variable_costs"):
+        m = metric(key)
+        if m:
+            metrics[key] = m
+
+    history = [
+        {
+            "at": str(p.created_at),
+            "monthly_revenue": p.result.get("monthly_revenue"),
+            "net_profit": p.result.get("net_profit"),
+            "profit_margin": p.result.get("profit_margin"),
+        }
+        for p in projections
+        if p.result
+    ]
+    return {"has_history": bool(metrics), "metrics": metrics, "history": history}

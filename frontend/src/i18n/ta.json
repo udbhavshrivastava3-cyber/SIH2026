@@ -1,0 +1,36 @@
+{
+  "app": {
+    "name": "ArthYukti",
+    "tagline": "உங்கள் AI வணிக ஆலோசகர்"
+  },
+  "nav": {
+    "dashboard": "டாஷ்போர்டு",
+    "business": "என் வணிகம்",
+    "advisor": "AI ஆலோசகர்",
+    "financials": "நிதி",
+    "market": "சந்தை",
+    "schemes": "திட்டங்கள்",
+    "risks": "இடர்கள்",
+    "action_plan": "செயல் திட்டம்",
+    "reports": "அறிக்கைகள்",
+    "prices": "விலைகள்",
+    "profile": "சுயவிவரம்",
+    "admin": "நிர்வாகம்",
+    "logout": "வெளியேறு",
+    "help": "உதவி"
+  },
+  "auth": {
+    "login": "உள்நுழைவு",
+    "signup": "கணக்கை உருவாக்கு"
+  },
+  "dashboard": {
+    "title": "வணக்கம் {{name}}"
+  },
+  "common": {
+    "loading": "ஏற்றுகிறது…",
+    "error": "ஏதோ தவறு. மீண்டும் முயற்சிக்கவும்.",
+    "retry": "மீண்டும் முயற்சி",
+    "save": "சேமி",
+    "cancel": "ரத்து"
+  }
+}

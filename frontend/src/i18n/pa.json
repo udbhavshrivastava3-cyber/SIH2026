@@ -1,0 +1,36 @@
+{
+  "app": {
+    "name": "ArthYukti",
+    "tagline": "ਤੁਹਾਡਾ AI ਕਾਰੋਬਾਰ ਸਲਾਹਕਾਰ"
+  },
+  "nav": {
+    "dashboard": "ਡੈਸ਼ਬੋਰਡ",
+    "business": "ਮੇਰਾ ਕਾਰੋਬਾਰ",
+    "advisor": "AI ਸਲਾਹਕਾਰ",
+    "financials": "ਵਿੱਤ",
+    "market": "ਬਾਜ਼ਾਰ",
+    "schemes": "ਸਕੀਮਾਂ",
+    "risks": "ਜੋਖਮ",
+    "action_plan": "ਕਾਰਜ ਯੋਜਨਾ",
+    "reports": "ਰਿਪੋਰਟਾਂ",
+    "prices": "ਕੀਮਤਾਂ",
+    "profile": "ਪ੍ਰੋਫਾਈਲ",
+    "admin": "ਐਡਮਿਨ",
+    "logout": "ਲੌਗ ਆਊਟ",
+    "help": "ਮਦਦ"
+  },
+  "auth": {
+    "login": "ਲੌਗਿਨ",
+    "signup": "ਖਾਤਾ ਬਣਾਓ"
+  },
+  "dashboard": {
+    "title": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {{name}}"
+  },
+  "common": {
+    "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
+    "error": "ਕੁਝ ਗਲਤ ਹੋਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼",
+    "save": "ਸੇਵ",
+    "cancel": "ਰੱਦ"
+  }
+}

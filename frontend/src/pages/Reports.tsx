@@ -1,30 +1,27 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { FileDown } from 'lucide-react'
+import { CheckCircle2, FileDown, FileText } from 'lucide-react'
 import { api } from '../api/client'
 import { ErrorState } from '../components/ErrorState'
+import { useBusiness } from '../context/BusinessContext'
 
 export default function Reports() {
   const { t } = useTranslation()
+  const { bizId } = useBusiness()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const { data: business } = useQuery({
-    queryKey: ['my-business'],
-    queryFn: async () => (await api.get('/business/me')).data,
-  })
   const { data: latest } = useQuery({
-    queryKey: ['financials-latest', business?.id > 0 ? business.id : null],
-    queryFn: async () => (await api.get(`/business/${business.id}/financials/latest`)).data,
-    enabled: !!business && business.id > 0,
+    queryKey: ['financials-latest', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/financials/latest`)).data,
+    enabled: bizId > 0,
   })
 
-  const bizId = business?.exists && business.id > 0 ? business.id : null
   const hasFinancials = !!latest?.projection
 
   const generate = async () => {
-    if (!bizId) return
+    if (bizId === 0) return
     setLoading(true)
     setError('')
     try {
@@ -55,38 +52,52 @@ export default function Reports() {
     }
   }
 
-  if (!bizId) return <ErrorState message={t('dashboard.no_business')} />
+  if (bizId === 0) return <ErrorState message={t('dashboard.no_business')} />
 
   return (
-    <div className="max-w-lg mx-auto space-y-4">
-      <h1 className="text-xl font-bold">{t('reports.title')}</h1>
+    <div className="mx-auto max-w-2xl space-y-4">
+      <h1>{t('reports.title')}</h1>
 
       <div className="card">
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-primary-50 p-3">
-            <FileDown className="text-primary-600" size={28} />
+        <div className="flex items-start gap-4">
+          <div className="icon-tile h-12 w-12 bg-primary/10 text-primary">
+            <FileText size={24} />
           </div>
           <div className="flex-1">
-            <h2 className="font-semibold">{t('reports.business_plan')}</h2>
-            <p className="text-xs text-muted-foreground">
-              Executive summary, financials, cash flow, risks, schemes, action plan.
-            </p>
+            <h2 className="text-base font-semibold">{t('reports.business_plan')}</h2>
+            <p className="mt-2 text-sm font-medium text-muted-foreground">{t('reports.includes')}:</p>
+            <ul className="mt-1.5 grid gap-1 text-sm sm:grid-cols-2">
+              {[
+                'reports.incl_summary',
+                'reports.incl_financials',
+                'reports.incl_market',
+                'reports.incl_risks',
+                'reports.incl_schemes',
+                'reports.incl_plan',
+              ].map((k) => (
+                <li key={k} className="flex items-center gap-1.5">
+                  <CheckCircle2 size={14} className="shrink-0 text-success" />
+                  {t(k)}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+
         {!hasFinancials && (
-          <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <div className="mt-3 rounded-lg border border-saffron-500/30 bg-saffron-500/10 px-3 py-2 text-sm text-saffron-700 dark:text-saffron-400">
             {t('reports.need_financials')}
           </div>
         )}
-        {error && <div className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+        {error && <div className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>}
         <button className="btn-primary mt-4" onClick={generate} disabled={loading || !hasFinancials}>
+          <FileDown size={16} />
           {loading ? t('reports.generating') : t('reports.generate')}
         </button>
       </div>
 
-      <div className="card bg-muted/60 text-xs text-muted-foreground">
-        Financial numbers in the PDF come directly from the deterministic financial engine —
-        never from the AI. The AI only writes explanations.
+      <div className="card bg-muted/50 text-sm text-muted-foreground">
+        {t('reports.integrity_note')}
       </div>
     </div>
   )

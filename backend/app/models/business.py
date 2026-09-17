@@ -49,6 +49,10 @@ class Business(Base):
         "Competitor", back_populates="business", cascade="all, delete-orphan",
         lazy="selectin", order_by="Competitor.id",
     )
+    products = relationship(
+        "Product", back_populates="business", cascade="all, delete-orphan",
+        lazy="selectin", order_by="Product.id",
+    )
 
 
 class Competitor(Base):
@@ -65,3 +69,25 @@ class Competitor(Base):
     weakness: Mapped[str] = mapped_column(Text, nullable=True)
     differentiator: Mapped[str] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Product(Base):
+    """User-recorded product with purchase/selling price for price-of-goods tracking.
+
+    All money values are user-entered (REAL DATA) — nothing is invented here.
+    """
+    __tablename__ = "products"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), index=True, nullable=False)
+    business = relationship("Business", back_populates="products")
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    category: Mapped[str] = mapped_column(String(120), nullable=True)
+    unit: Mapped[str] = mapped_column(String(30), nullable=True)          # kg, piece, pack, litre…
+    purchase_price: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    selling_price: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    quantity: Mapped[float] = mapped_column(Float, nullable=True)          # sold per month (optional)
+    stock: Mapped[float] = mapped_column(Float, nullable=True)             # current stock (optional)
+    notes: Mapped[str] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

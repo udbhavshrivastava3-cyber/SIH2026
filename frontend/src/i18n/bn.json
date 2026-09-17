@@ -1,0 +1,36 @@
+{
+  "app": {
+    "name": "ArthYukti",
+    "tagline": "আপনার AI ব্যবসা উপদেষ্টা"
+  },
+  "nav": {
+    "dashboard": "ড্যাশবোর্ড",
+    "business": "আমার ব্যবসা",
+    "advisor": "AI উপদেষ্টা",
+    "financials": "আর্থিক",
+    "market": "বাজার",
+    "schemes": "স্কিম",
+    "risks": "ঝুঁকি",
+    "action_plan": "কর্মপরিকল্পনা",
+    "reports": "রিপোর্ট",
+    "prices": "দাম",
+    "profile": "প্রোফাইল",
+    "admin": "অ্যাডমিন",
+    "logout": "লগ আউট",
+    "help": "সহায়তা"
+  },
+  "auth": {
+    "login": "লগইন",
+    "signup": "অ্যাকাউন্ট তৈরি করুন"
+  },
+  "dashboard": {
+    "title": "নমস্কার {{name}}"
+  },
+  "common": {
+    "loading": "লোড হচ্ছে…",
+    "error": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+    "retry": "আবার চেষ্টা",
+    "save": "সেভ",
+    "cancel": "বাতিল"
+  }
+}

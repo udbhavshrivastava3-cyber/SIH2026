@@ -44,6 +44,8 @@ class ActionPlanItem(Base):
     description: Mapped[str] = mapped_column(Text, nullable=True)
     measurable: Mapped[str] = mapped_column(String(250), nullable=True)
     is_done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # User-created items survive action-plan regeneration; engine items don't.
+    is_custom: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

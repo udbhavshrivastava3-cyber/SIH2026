@@ -1,0 +1,36 @@
+{
+  "app": {
+    "name": "ArthYukti",
+    "tagline": "તમારો AI વ્યવસાય સલાહકાર"
+  },
+  "nav": {
+    "dashboard": "ડેશબોર્ડ",
+    "business": "મારો વ્યવસાય",
+    "advisor": "AI સલાહકાર",
+    "financials": "નાણાકીય",
+    "market": "બજાર",
+    "schemes": "યોજનાઓ",
+    "risks": "જોખમો",
+    "action_plan": "કાર્ય યોજના",
+    "reports": "અહેવાલો",
+    "prices": "ભાવ",
+    "profile": "પ્રોફાઇલ",
+    "admin": "એડમિન",
+    "logout": "લોગ આઉટ",
+    "help": "સહાય"
+  },
+  "auth": {
+    "login": "લોગિન",
+    "signup": "ખાતું બનાવો"
+  },
+  "dashboard": {
+    "title": "નમસ્તે {{name}}"
+  },
+  "common": {
+    "loading": "લોડ થાય છે…",
+    "error": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
+    "retry": "ફરી પ્રયાસ",
+    "save": "સેવ",
+    "cancel": "રદ"
+  }
+}

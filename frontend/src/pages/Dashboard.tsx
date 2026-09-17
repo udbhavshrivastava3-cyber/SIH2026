@@ -2,56 +2,71 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line,
 } from 'recharts'
-import { ArrowRight, Wallet } from 'lucide-react'
+import {
+  ArrowRight, Wallet, Activity, ArrowUpRight, ArrowDownRight, Minus,
+  Sparkles, Lightbulb, AlertTriangle, TrendingUp, Send,
+} from 'lucide-react'
 import { api, friendlyError } from '../api/client'
 import { useAuth } from '../context/AuthContext'
+import { useBusiness } from '../context/BusinessContext'
 import { ScoreRing, SeverityChip } from '../components/ScoreRing'
 import { LoadingCard } from '../components/Spinner'
 import { ErrorState, EmptyState } from '../components/ErrorState'
 import { inr } from '../utils/format'
+import { getLanguage } from '../i18n'
+
+const CHART_BAR = 'var(--chart-1)'
+const CHART_BAR_2 = 'var(--chart-3)'
+const CHART_LINE = 'var(--chart-1)'
+const CHART_LINE_2 = 'var(--chart-3)'
+
+const QUICK_PROMPTS = [0, 1, 5]
 
 export default function Dashboard() {
   const { t } = useTranslation()
   const { fullName } = useAuth()
   const navigate = useNavigate()
+  const { business, bizId } = useBusiness()
+  const lang = getLanguage()
 
-  const { data: business } = useQuery({
-    queryKey: ['my-business'],
-    queryFn: async () => (await api.get('/business/me')).data,
-  })
-
-  const hasBusiness = business?.exists && business.id > 0
+  const hasBusiness = bizId > 0
 
   const { data: scores, isLoading: scoresLoading, error: scoresError, refetch: refetchScores } = useQuery({
-    queryKey: ['health-score', business?.id],
-    queryFn: async () => (await api.get(`/business/${business.id}/health-score`)).data,
-    enabled: !!hasBusiness,
+    queryKey: ['health-score', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/health-score`)).data,
+    enabled: hasBusiness,
   })
 
   const { data: fin } = useQuery({
-    queryKey: ['financials-latest', business?.id],
-    queryFn: async () => (await api.get(`/business/${business.id}/financials/latest`)).data,
-    enabled: !!hasBusiness,
+    queryKey: ['financials-latest', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/financials/latest`)).data,
+    enabled: hasBusiness,
+  })
+
+  const { data: trends } = useQuery({
+    queryKey: ['trends', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/trends`)).data,
+    enabled: hasBusiness,
   })
 
   const { data: schemesData } = useQuery({
-    queryKey: ['schemes', business?.id],
-    queryFn: async () => (await api.get(`/business/${business.id}/schemes`)).data,
-    enabled: !!hasBusiness,
+    queryKey: ['schemes', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/schemes`)).data,
+    enabled: hasBusiness,
   })
 
   const { data: planData } = useQuery({
-    queryKey: ['action-plan', business?.id],
-    queryFn: async () => (await api.get(`/business/${business.id}/action-plan`)).data,
-    enabled: !!hasBusiness,
+    queryKey: ['action-plan', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/action-plan`)).data,
+    enabled: hasBusiness,
   })
 
   const { data: risksData } = useQuery({
-    queryKey: ['risks', business?.id],
-    queryFn: async () => (await api.get(`/business/${business.id}/risks`)).data,
-    enabled: !!hasBusiness,
+    queryKey: ['risks', bizId],
+    queryFn: async () => (await api.get(`/business/${bizId}/risks`)).data,
+    enabled: hasBusiness,
   })
 
   if (!hasBusiness) {
@@ -60,7 +75,7 @@ export default function Dashboard() {
         <h1 className="text-2xl font-bold tracking-tight">
           {t('dashboard.title', { name: (fullName || '').split(' ')[0] })}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('app.tagline')}</p>
+        <p className="mt-1 text-base text-muted-foreground">{t('app.tagline')}</p>
         <div className="mt-5">
           <EmptyState icon="🌱" message={t('dashboard.no_business')} />
         </div>
@@ -71,29 +86,75 @@ export default function Dashboard() {
     )
   }
 
-  const nextAction = planData?.items?.[0]
+  const nextAction = planData?.items?.find((i: { is_done?: boolean }) => !i.is_done)
   const projection = fin?.projection
+  const trendsMetrics = trends?.metrics || {}
+  const hasHistory = trends?.has_history === true
+
+  const trendFor = (key: string) => trendsMetrics[key] as
+    | { direction: string; change_pct: number | null }
+    | undefined
+
+  function TrendBadge({ metric, invert = false }: { metric: string; invert?: boolean }) {
+    const tr = trendFor(metric)
+    if (!tr || !hasHistory) return null
+    const up = tr.direction === 'up'
+    const good = invert ? !up : up
+    const Icon = up ? ArrowUpRight : tr.direction === 'down' ? ArrowDownRight : Minus
+    return (
+      <span
+        className={`chip ${good ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'} gap-0.5`}
+        title={t('trends.vs_previous')}
+      >
+        <Icon size={12} />
+        {tr.change_pct != null ? `${Math.abs(tr.change_pct)}%` : tr.direction === 'flat' ? '=' : ''}
+      </span>
+    )
+  }
+
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'ai_greeting_morning' : hour < 17 ? 'ai_greeting_afternoon' : 'ai_greeting_evening'
+  const firstName = (fullName || '').split(' ')[0]
+
   const snapshot = projection
     ? [
-        { name: t('financials.monthly_revenue'), value: projection.monthly_revenue },
-        { name: t('financials.net_profit'), value: projection.net_profit },
-        { name: t('financials.fixed_costs'), value: projection.fixed_costs },
-        { name: t('financials.variable_costs'), value: projection.variable_costs },
+        { name: t('financials.monthly_revenue'), value: projection.monthly_revenue, fill: CHART_BAR },
+        { name: t('financials.net_profit'), value: projection.net_profit, fill: CHART_BAR_2 },
+        { name: t('financials.fixed_costs'), value: projection.fixed_costs, fill: 'var(--chart-4)' },
+        { name: t('financials.variable_costs'), value: projection.variable_costs, fill: 'var(--chart-5)' },
       ]
     : []
 
+  const history = (trends?.history || []).map((h: { at: string; monthly_revenue: number; net_profit: number }) => ({
+    at: (h.at || '').slice(0, 10),
+    revenue: h.monthly_revenue,
+    profit: h.net_profit,
+  }))
+
+  // AI panel insights derived strictly from real data
+  const insights: { icon: 'warn' | 'idea' | 'trend'; text: string }[] = []
+  if (projection) {
+    if (projection.profit_margin < 10 && projection.profit_margin >= 0) {
+      insights.push({ icon: 'warn', text: `${t('dashboard.profit_margin')}: ${projection.profit_margin}%` })
+    }
+    if (projection.net_profit < 0) {
+      insights.push({ icon: 'warn', text: t('financials.cash_warning', { months: '—' }).replace(/[^.]*(month|महीन)/, '').trim() })
+    }
+  }
+  if (risksData?.risks?.[0]) {
+    insights.push({ icon: 'idea', text: risksData.risks[0].mitigation })
+  }
+
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-5">
       {/* Page header */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
+      <div className="flex items-start justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {t('dashboard.title', { name: (fullName || '').split(' ')[0] })}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t('app.tagline')}</p>
+          <h1>{t('dashboard.title', { name: firstName })}</h1>
+          <p className="mt-0.5 text-base text-muted-foreground">{t('dashboard.overview_sub')}</p>
         </div>
-        {business.is_demo && (
-          <span className="chip bg-saffron-500/12 text-amber-700 dark:text-saffron-400 ring-1 ring-amber-500/25">
+        {business?.is_demo && (
+          <span className="chip bg-saffron-500/12 text-saffron-600 ring-1 ring-saffron-500/25 dark:text-saffron-400">
             {t('common.demo_badge')}
           </span>
         )}
@@ -101,85 +162,178 @@ export default function Dashboard() {
 
       {scoresError && <ErrorState message={friendlyError(scoresError)} onRetry={refetchScores} />}
 
-      {/* KPI scores */}
+      {/* Score cards */}
       {scoresLoading ? (
         <LoadingCard />
       ) : scores ? (
-        <div className="card card-hover">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <ScoreRing score={scores.health?.score} label={t('dashboard.health_score')} />
-            <ScoreRing score={scores.market_score} label={t('dashboard.market_opportunity')} />
-            <ScoreRing score={scores.loan?.score ?? null} label={t('dashboard.loan_readiness') + (scores.loan == null ? '' : '')} />
-            <div className="flex flex-col items-center justify-center gap-2">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[
+            <ScoreRing key="h" score={scores.health?.score} label={t('dashboard.health_score')} size={92} />,
+            <ScoreRing key="m" score={scores.market_score} label={t('dashboard.market_opportunity')} size={92} />,
+            <ScoreRing key="l" score={scores.loan?.score ?? null} label={t('dashboard.loan_readiness')} size={92} />,
+            <div key="r" className="flex flex-col items-center justify-center gap-2">
               <SeverityChip severity={scores.risk_level} />
               <div className="text-xs font-medium text-muted-foreground text-center">{t('dashboard.risk_level')}</div>
-            </div>
-          </div>
+            </div>,
+          ].map((node, i) => (
+            <div key={i} className="card card-hover flex items-center justify-center py-4">{node}</div>
+          ))}
         </div>
       ) : null}
 
-      {/* Financial snapshot */}
-      {projection ? (
-        <div className="card card-hover">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="icon-tile bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <Wallet size={18} />
+      {/* Metric row with trends */}
+      {projection && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+          {[
+            { label: t('dashboard.monthly_sales'), value: inr(projection.monthly_revenue), metric: 'monthly_revenue' },
+            { label: t('dashboard.monthly_profit'), value: inr(projection.net_profit), metric: 'net_profit', invert: projection.net_profit < 0 },
+            { label: t('dashboard.profit_margin'), value: `${projection.profit_margin}%`, metric: 'profit_margin' },
+            { label: t('dashboard.break_even'), value: `${Math.round(projection.break_even_units)}`, sub: t('dashboard.units_month'), metric: null },
+            { label: t('dashboard.roi'), value: `${projection.roi_pct}%`, metric: null },
+          ].map((m) => (
+            <div key={m.label} className="card card-hover py-4">
+              <div className="flex items-start justify-between gap-1">
+                <div className="stat-label">{m.label}</div>
+                {m.metric && <TrendBadge metric={m.metric} invert={m.invert} />}
+              </div>
+              <div className="stat-value mt-1">
+                {m.value}
+                {m.sub && <span className="ml-1 text-sm font-medium text-muted-foreground">{m.sub}</span>}
+              </div>
             </div>
-            <h2 className="font-semibold">{t('dashboard.financial_snapshot')}</h2>
-          </div>
-          <div style={{ height: 190 }}>
-            <ResponsiveContainer>
-              <BarChart data={snapshot} layout="vertical" margin={{ left: 8, right: 16 }}>
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} className="stroke-border" />
-                <XAxis type="number" hide />
-                <YAxis dataKey="name" type="category" width={110} fontSize={11} className="fill-muted-foreground" />
-                <Tooltip formatter={(v) => inr(Number(v))} />
-                <Bar dataKey="value" fill="#16a34a" radius={[0, 8, 8, 0]} barSize={18} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-muted/60 px-3 py-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Break-even</div>
-              <div className="stat-value mt-0.5">{projection.break_even_units} <span className="text-sm font-medium text-muted-foreground">units/mo</span></div>
-            </div>
-            <div className="rounded-xl bg-muted/60 px-3 py-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">ROI</div>
-              <div className="stat-value mt-0.5">{projection.roi_pct}%</div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="card text-center">
-          <p className="mb-4 text-muted-foreground">{t('reports.need_financials')}</p>
-          <Link to="/financials" className="btn-primary">{t('financials.enter_numbers')}</Link>
+          ))}
         </div>
       )}
 
+      {/* Charts row */}
+      {projection && (
+        <div className="grid gap-4 lg:grid-cols-5">
+          <div className="card lg:col-span-3">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="icon-tile bg-primary/10 text-primary">
+                <Wallet size={18} />
+              </div>
+              <h2 className="text-base font-semibold">{t('dashboard.financial_snapshot')}</h2>
+            </div>
+            <div style={{ height: 200 }}>
+              <ResponsiveContainer>
+                <BarChart data={snapshot} layout="vertical" margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} className="stroke-border" />
+                  <XAxis type="number" hide />
+                  <YAxis dataKey="name" type="category" width={110} fontSize={12} className="fill-muted-foreground" />
+                  <Tooltip formatter={(v) => inr(Number(v))} />
+                  <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={18} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="card lg:col-span-2">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="icon-tile bg-primary/10 text-primary">
+                <Activity size={18} />
+              </div>
+              <h2 className="text-base font-semibold">{t('trends.vs_previous')}</h2>
+            </div>
+            {history.length >= 2 ? (
+              <div style={{ height: 200 }}>
+                <ResponsiveContainer>
+                  <LineChart data={history}>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                    <XAxis dataKey="at" fontSize={11} />
+                    <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                    <Tooltip formatter={(v) => inr(Number(v))} />
+                    <Line type="monotone" dataKey="revenue" stroke={CHART_LINE} strokeWidth={2} dot={false} name={t('dashboard.monthly_sales')} />
+                    <Line type="monotone" dataKey="profit" stroke={CHART_LINE_2} strokeWidth={2} dot={false} name={t('dashboard.monthly_profit')} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="flex h-[200px] items-center justify-center px-4 text-center text-sm text-muted-foreground">
+                {t('dashboard.no_trend_history')}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* AI Business Advisor panel */}
+      <div className="card border-l-4 border-l-primary">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="icon-tile bg-primary text-primary-foreground">
+              <Sparkles size={18} />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold">{t('dashboard.ai_advisor')}</h2>
+              <p className="text-sm text-muted-foreground">
+                {t(greeting, { name: firstName })} {t('dashboard.ai_based_on_data')}
+              </p>
+            </div>
+          </div>
+          <button className="btn-secondary !py-2" onClick={() => navigate('/advisor')}>
+            {t('dashboard.view_insights')} <ArrowRight size={15} />
+          </button>
+        </div>
+
+        {insights.length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {insights.slice(0, 3).map((ins, i) => (
+              <li key={i} className="flex items-start gap-2 text-sm">
+                {ins.icon === 'warn' ? (
+                  <AlertTriangle size={15} className="mt-0.5 shrink-0 text-saffron-600 dark:text-saffron-400" />
+                ) : ins.icon === 'idea' ? (
+                  <Lightbulb size={15} className="mt-0.5 shrink-0 text-primary" />
+                ) : (
+                  <TrendingUp size={15} className="mt-0.5 shrink-0 text-primary" />
+                )}
+                <span>{ins.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Quick prompts — wired to the real advisor */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {QUICK_PROMPTS.map((i) => (
+            <button
+              key={i}
+              className="chip border bg-card !py-1.5 !px-3 text-foreground transition-colors hover:border-primary/40 hover:bg-muted"
+              onClick={() => navigate('/advisor', { state: { prompt: t(`advisor.suggestions.${i}`, { lng: lang }) } })}
+            >
+              {t(`advisor.suggestions.${i}`, { lng: lang })}
+            </button>
+          ))}
+          <Link to="/advisor" className="chip bg-primary !py-1.5 !px-3 text-primary-foreground">
+            <Send size={12} className="mr-1" /> {t('dashboard.ask_button')}
+          </Link>
+        </div>
+      </div>
+
       {/* Next action + top risk */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid gap-4 md:grid-cols-2">
         {nextAction && (
-          <div className="card card-hover border-l-4 border-l-primary-500">
+          <div className="card card-hover border-l-4 border-l-primary">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{t('dashboard.next_action')}</h2>
-              <span className="chip bg-primary-500/12 text-primary-700 dark:text-primary-300">{nextAction.timeframe}</span>
+              <h2 className="text-base font-semibold">{t('dashboard.next_action')}</h2>
+              <span className="chip bg-primary/10 text-primary">{nextAction.timeframe}</span>
             </div>
             <p className="mt-2 font-medium leading-snug">{nextAction.title}</p>
             <p className="mt-1 text-sm text-muted-foreground">{nextAction.measurable}</p>
-            <Link to="/action-plan" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:gap-2 transition-all dark:text-primary-300">
+            <Link to="/action-plan" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">
               {t('action_plan.title')} <ArrowRight size={14} />
             </Link>
           </div>
         )}
         {risksData?.risks?.[0] && (
-          <div className="card card-hover border-l-4 border-l-red-400">
+          <div className="card card-hover border-l-4 border-l-destructive">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{t('risks.overall')}</h2>
+              <h2 className="text-base font-semibold">{t('dashboard.top_risk')}</h2>
               <SeverityChip severity={scores?.risk_level || risksData.overall_level} />
             </div>
             <p className="mt-2 font-medium leading-snug">{risksData.risks[0].title}</p>
             <p className="mt-1 text-sm text-muted-foreground">{risksData.risks[0].mitigation}</p>
-            <Link to="/risks" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:gap-2 transition-all dark:text-primary-300">
+            <Link to="/risks" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">
               {t('risks.title')} <ArrowRight size={14} />
             </Link>
           </div>
@@ -192,15 +346,15 @@ export default function Dashboard() {
           <h2 className="section-title mb-3">{t('dashboard.recommended_schemes')}</h2>
           <div className="space-y-2">
             {schemesData.schemes.slice(0, 3).map((s: { id: number; name: string; match_score: number }) => (
-              <div key={s.id} className="flex items-center justify-between rounded-xl border bg-card px-3 py-2.5 transition-colors hover:bg-muted/50">
+              <div key={s.id} className="flex items-center justify-between rounded-lg border bg-card px-3 py-2.5 transition-colors hover:bg-muted/50">
                 <span className="text-sm font-medium">{s.name}</span>
-                <span className="chip bg-primary-500/12 text-primary-700 dark:text-primary-300">
+                <span className="chip bg-primary/10 text-primary">
                   {t('schemes.match')} {Math.round(s.match_score)}
                 </span>
               </div>
             ))}
           </div>
-          <Link to="/schemes" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:gap-2 transition-all dark:text-primary-300">
+          <Link to="/schemes" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:gap-2 transition-all">
             {t('schemes.title')} <ArrowRight size={14} />
           </Link>
         </div>

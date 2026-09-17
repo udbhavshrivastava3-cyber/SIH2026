@@ -6,7 +6,6 @@ import {
 } from 'lucide-react'
 import { api, friendlyError } from '../api/client'
 import { useAuth } from '../context/AuthContext'
-import { setLanguage, getLanguage, Lang } from '../i18n'
 
 export default function Signup() {
   const { t } = useTranslation()
@@ -15,14 +14,6 @@ export default function Signup() {
   const [form, setForm] = useState({ full_name: '', email: '', password: '', phone: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [lang, setLangState] = useState<Lang>(getLanguage())
-
-  const cycleLang = () => {
-    const order: Lang[] = ['en', 'hi', 'hinglish']
-    const next = order[(order.indexOf(lang) + 1) % order.length]
-    setLangState(next)
-    setLanguage(next)
-  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -86,14 +77,6 @@ export default function Signup() {
 
       {/* Form panel */}
       <div className="relative flex flex-1 items-center justify-center p-4">
-        <button
-          onClick={cycleLang}
-          className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:text-foreground"
-        >
-          <Languages size={14} />
-          {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिं' : 'Hinglish'}
-        </button>
-
         <div className="w-full max-w-md">
           <div className="mb-6 text-center lg:hidden">
             <div className="text-3xl font-extrabold text-primary-700 dark:text-primary-300">{t('app.name')}</div>

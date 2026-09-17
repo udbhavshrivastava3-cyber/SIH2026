@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_user_business
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.models import Business, BusinessCategory, Competitor, User, UserProfile
-from app.schemas.business import BusinessOut, CompetitorIn, CompetitorOut, OnboardingIn
+from app.models import Business, BusinessCategory, Competitor, Product, User, UserProfile
+from app.schemas.business import BusinessOut, CompetitorIn, CompetitorOut, OnboardingIn, ProductIn, ProductOut
 
 router = APIRouter(prefix="/business", tags=["business"])
 
@@ -16,13 +16,43 @@ def list_categories(db: Session = Depends(get_db)):
     return [{"id": c.id, "name": c.name, "description": c.description} for c in cats]
 
 
+@router.get("/list")
+def list_businesses(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """All businesses owned by the user (for the business switcher)."""
+    businesses = (
+        db.query(Business)
+        .filter(Business.owner_id == user.id)
+        .order_by(Business.created_at)
+        .all()
+    )
+    return [
+        {
+            "id": b.id,
+            "name": b.name,
+            "stage": b.stage,
+            "category_name": b.category.name if b.category else None,
+            "state": b.state,
+            "district": b.district,
+            "village": b.village,
+            "is_demo": b.is_demo,
+        }
+        for b in businesses
+    ]
+
+
 @router.post("/onboarding", response_model=BusinessOut)
 def create_or_update_business(payload: OnboardingIn, user: User = Depends(get_current_user),
                               db: Session = Depends(get_db)):
     """Upsert the user's business from the onboarding wizard."""
-    business = db.query(Business).filter(Business.owner_id == user.id).first()
+    business = None
+    if payload.business_id:
+        candidate = db.get(Business, payload.business_id)
+        if candidate is not None and candidate.owner_id == user.id:
+            business = candidate
+    if business is None:
+        business = db.query(Business).filter(Business.owner_id == user.id).first()
 
-    extra = payload.model_dump(exclude={"documents", "registrations", "existing_debt"})
+    extra = payload.model_dump(exclude={"business_id", "documents", "registrations", "existing_debt"})
     extra_json = {
         "documents": payload.documents or {},
         "registrations": payload.registrations or [],
@@ -64,6 +94,54 @@ def my_business(user: User = Depends(get_current_user), db: Session = Depends(ge
 @router.get("/{business_id}", response_model=BusinessOut)
 def get_business(business=Depends(get_user_business)):
     return _business_out(business)
+
+
+# ---------------- Products (Price of Goods) ----------------
+
+def _product_out(p: Product) -> dict:
+    from app.schemas.business import ProductOut
+    out = ProductOut.model_validate(p).model_dump()
+    profit = (p.selling_price or 0) - (p.purchase_price or 0)
+    out["profit_per_unit"] = round(profit, 2)
+    out["margin_pct"] = round((profit / p.selling_price * 100) if p.selling_price else 0.0, 1)
+    return out
+
+
+@router.get("/{business_id}/products", response_model=list[ProductOut])
+def list_products(business=Depends(get_user_business)):
+    return [_product_out(p) for p in business.products]
+
+
+@router.post("/{business_id}/products", response_model=ProductOut)
+def add_product(payload: ProductIn, business=Depends(get_user_business), db: Session = Depends(get_db)):
+    product = Product(business_id=business.id, **payload.model_dump())
+    db.add(product)
+    db.commit()
+    db.refresh(product)
+    return _product_out(product)
+
+
+@router.put("/{business_id}/products/{product_id}", response_model=ProductOut)
+def update_product(product_id: int, payload: ProductIn, business=Depends(get_user_business),
+                   db: Session = Depends(get_db)):
+    product = db.get(Product, product_id)
+    if product is None or product.business_id != business.id:
+        raise HTTPException(status_code=404, detail="Product not found")
+    for k, v in payload.model_dump().items():
+        setattr(product, k, v)
+    db.commit()
+    db.refresh(product)
+    return _product_out(product)
+
+
+@router.delete("/{business_id}/products/{product_id}")
+def delete_product(product_id: int, business=Depends(get_user_business), db: Session = Depends(get_db)):
+    product = db.get(Product, product_id)
+    if product is None or product.business_id != business.id:
+        raise HTTPException(status_code=404, detail="Product not found")
+    db.delete(product)
+    db.commit()
+    return {"ok": True}
 
 
 @router.get("/{business_id}/competitors", response_model=list[CompetitorOut])

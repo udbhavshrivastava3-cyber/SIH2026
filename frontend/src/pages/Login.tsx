@@ -6,7 +6,6 @@ import {
 } from 'lucide-react'
 import { api, friendlyError } from '../api/client'
 import { useAuth } from '../context/AuthContext'
-import { setLanguage, getLanguage, Lang } from '../i18n'
 
 export default function Login() {
   const { t } = useTranslation()
@@ -16,14 +15,8 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [lang, setLangState] = useState<Lang>(getLanguage())
-
-  const cycleLang = () => {
-    const order: Lang[] = ['en', 'hi', 'hinglish']
-    const next = order[(order.indexOf(lang) + 1) % order.length]
-    setLangState(next)
-    setLanguage(next)
-  }
+  const [showForgot, setShowForgot] = useState(false)
+  const [forgotSent, setForgotSent] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,6 +31,12 @@ export default function Login() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // Password reset activates once an email backend is configured (see env docs).
+  const submitForgot = (e: React.FormEvent) => {
+    e.preventDefault()
+    setForgotSent(true)
   }
 
   const fillDemo = () => {
@@ -88,45 +87,68 @@ export default function Login() {
 
       {/* Form panel */}
       <div className="relative flex flex-1 items-center justify-center p-4">
-        <button
-          onClick={cycleLang}
-          className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:text-foreground"
-        >
-          <Languages size={14} />
-          {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिं' : 'Hinglish'}
-        </button>
-
         <div className="w-full max-w-md">
           <div className="mb-6 text-center lg:hidden">
             <div className="text-3xl font-extrabold text-primary-700 dark:text-primary-300">{t('app.name')}</div>
             <div className="text-sm text-muted-foreground">{t('app.tagline')}</div>
           </div>
 
-          <div className="card card-hover p-6 sm:p-8">
-            <h1 className="text-2xl font-bold tracking-tight">{t('auth.login_title')}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('auth.welcome_back')}</p>
+          <div className="card p-6 sm:p-8">
+            {showForgot ? (
+              <>
+                <h1 className="text-2xl font-bold tracking-tight">{t('auth.forgot_title')}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">{t('auth.forgot_body')}</p>
+                {forgotSent ? (
+                  <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5 text-sm font-medium text-primary">
+                    {t('auth.reset_sent')}
+                  </div>
+                ) : (
+                  <form onSubmit={submitForgot} className="mt-5 space-y-4">
+                    <div>
+                      <label className="label">{t('auth.email')}</label>
+                      <input className="input" type="email" required value={email}
+                             onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                    </div>
+                    <button className="btn-primary w-full">{t('auth.send_reset')}</button>
+                  </form>
+                )}
+                <button className="mt-4 w-full text-center text-sm font-semibold text-primary hover:underline"
+                        onClick={() => { setShowForgot(false); setForgotSent(false) }}>
+                  {t('auth.back_to_login')}
+                </button>
+              </>
+            ) : (
+              <>
+                <h1 className="text-2xl font-bold tracking-tight">{t('auth.login_title')}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">{t('auth.welcome_back_sub')}</p>
 
-            {error && (
-              <div className="mt-4 rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive">
-                {error}
-              </div>
+                {error && (
+                  <div className="mt-4 rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive">
+                    {error}
+                  </div>
+                )}
+
+                <form onSubmit={submit} className="mt-6 space-y-4">
+                  <div>
+                    <label className="label">{t('auth.email')}</label>
+                    <input className="input" type="email" required value={email}
+                           onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                  </div>
+                  <div>
+                    <label className="label">{t('auth.password')}</label>
+                    <input className="input" type="password" required value={password}
+                           onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+                  </div>
+                  <button className="btn-primary w-full" disabled={loading}>
+                    {loading ? '...' : t('auth.login')}
+                  </button>
+                  <button type="button" className="w-full text-center text-sm font-medium text-muted-foreground hover:text-primary"
+                          onClick={() => setShowForgot(true)}>
+                    {t('auth.forgot_password')}
+                  </button>
+                </form>
+              </>
             )}
-
-            <form onSubmit={submit} className="mt-6 space-y-4">
-              <div>
-                <label className="label">{t('auth.email')}</label>
-                <input className="input" type="email" required value={email}
-                       onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-              </div>
-              <div>
-                <label className="label">{t('auth.password')}</label>
-                <input className="input" type="password" required value={password}
-                       onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-              </div>
-              <button className="btn-primary w-full" disabled={loading}>
-                {loading ? '...' : t('auth.login')}
-              </button>
-            </form>
 
             <div className="mt-5 text-sm text-center text-muted-foreground">
               {t('auth.no_account')}{' '}

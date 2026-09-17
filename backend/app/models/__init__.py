@@ -1,5 +1,5 @@
 from app.models.user import User, UserProfile
-from app.models.business import Business, BusinessCategory, Competitor
+from app.models.business import Business, BusinessCategory, Competitor, Product
 from app.models.financial import (
     FinancialInput,
     FinancialProjection,
@@ -31,6 +31,7 @@ __all__ = [
     "Business",
     "BusinessCategory",
     "Competitor",
+    "Product",
     "FinancialInput",
     "FinancialProjection",
     "FinancialScenario",

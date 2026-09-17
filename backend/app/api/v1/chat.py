@@ -37,10 +37,19 @@ def _loan(db: Session, business: Business, fin):
     return compute_loan_readiness(business, fin, cf)
 
 
+def _resolve_business(db: Session, user: User, business_id: int | None) -> Business | None:
+    """Resolve the business for an advisor call: requested (and owned) > first owned."""
+    if business_id:
+        business = db.get(Business, business_id)
+        if business is not None and business.owner_id == user.id:
+            return business
+    return db.query(Business).filter(Business.owner_id == user.id).order_by(Business.id).first()
+
+
 @router.post("/chat")
 @limiter.limit(CHAT_LIMIT)
 def chat(request: Request, payload: ChatIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    business = db.query(Business).filter(Business.owner_id == user.id).order_by(Business.id.desc()).first()
+    business = _resolve_business(db, user, payload.business_id)
 
     # conversation handling
     if payload.conversation_id:
@@ -92,7 +101,7 @@ def chat_stream(request: Request, payload: ChatIn,
     Falls back to the non-streaming structured answer inside the stream when the
     provider cannot stream, so the frontend contract never changes.
     """
-    business = db.query(Business).filter(Business.owner_id == user.id).order_by(Business.id.desc()).first()
+    business = _resolve_business(db, user, payload.business_id)
 
     if payload.conversation_id:
         conv = db.get(Conversation, payload.conversation_id)

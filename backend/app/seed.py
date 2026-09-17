@@ -25,8 +25,16 @@ def seed():
             ("Dairy", "Milk, paneer, ghee, curd production and sale", "Stable demand; summer peak for curd"),
             ("Handicrafts", "Handmade items: bamboo craft, pottery, jute products", "Festival and tourist season peak"),
             ("Textiles & Tailoring", "Stitching, embroidery, clothes", "Wedding and festival season peak"),
-            ("Agriculture Services", "Farm equipment rental, seed supply, consulting", "Sowing and harvest seasons peak"),
-            ("Retail Shop", "Kirana store, mobile recharge, general store", "Stable year-round demand"),
+            ("Agriculture & Farming", "Cropping, farm equipment rental, seed supply, consulting", "Sowing and harvest seasons peak"),
+            ("Retail / Kirana Store", "Kirana store, grocery, general store, mobile recharge", "Stable year-round demand"),
+            ("Restaurant / Food Stall", "Tea stall, tiffin service, dhaba, cooked food", "Stable; festival peaks"),
+            ("Beauty / Salon", "Salon, beauty parlour, grooming services", "Wedding and festival season peak"),
+            ("Repair Services", "Mobile, bike, pump, electronics repair", "Stable year-round demand"),
+            ("Manufacturing", "Small-scale making of goods, assembly, fabrication", "Stable; depends on orders"),
+            ("Wholesale", "Bulk buying and selling to retailers", "Stable; festival peaks"),
+            ("Street Vendor", "Hawking, carts, weekly haat selling", "Daily cash flow; weather-sensitive"),
+            ("E-commerce", "Selling via online platforms or WhatsApp", "Festival sales peak"),
+            ("Service Business", "Tailoring units, photography, transport, tuition, other services", "Varies by service"),
             ("Poultry & Livestock", "Chicken, eggs, goat farming", "Winter demand peak"),
         ]
         cat_map = {}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Send, Mic, Square, Volume2 } from 'lucide-react'
 import { api, friendlyError } from '../api/client'
@@ -43,6 +44,7 @@ function parseSSEBuffer(buffer: string): { events: SseEvent[]; rest: string } {
 
 export default function Advisor() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
   const [conversationId, setConversationId] = useState<number | null>(null)
@@ -85,7 +87,8 @@ export default function Advisor() {
         body: JSON.stringify({
           message,
           conversation_id: conversationId,
-          language: lang === 'hinglish' ? 'hinglish' : lang,
+          business_id: Number(localStorage.getItem('gum_biz_id')) || null,
+          language: lang,
         }),
       })
       const ctype = res.headers.get('content-type') ?? ''
@@ -147,7 +150,8 @@ export default function Advisor() {
       const { data } = await api.post('/advisor/chat', {
         message,
         conversation_id: conversationId,
-        language: lang === 'hinglish' ? 'hinglish' : lang,
+        business_id: Number(localStorage.getItem('gum_biz_id')) || null,
+        language: lang,
       })
       setConversationId(data.conversation_id)
       finishAssistant({
@@ -179,6 +183,17 @@ export default function Advisor() {
       setBusy(false)
     }
   }
+
+  // Accept a prompt passed from Dashboard quick-prompt chips.
+  const location = useLocation()
+  const initialPrompt = (location.state as { prompt?: string } | null)?.prompt
+  useEffect(() => {
+    if (initialPrompt) {
+      doSend(initialPrompt)
+      navigate(location.pathname, { replace: true, state: {} })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPrompt])
 
   const onMic = () => {
     if (listening) stop()

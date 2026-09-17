@@ -4,6 +4,9 @@ STAGES = ("IDEA", "STARTING", "EXISTING", "EXPANSION", "STRUGGLING")
 
 
 class OnboardingIn(BaseModel):
+    # When provided and owned by the user, updates that business instead of the
+    # primary one (multi-business support). When omitted, keeps legacy behaviour.
+    business_id: int | None = None
     name: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=2000)
     stage: str = Field(pattern="^(IDEA|STARTING|EXISTING|EXPANSION|STRUGGLING)$")
@@ -67,3 +70,22 @@ class CompetitorOut(CompetitorIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class ProductIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category: str | None = Field(default=None, max_length=120)
+    unit: str | None = Field(default=None, max_length=30)
+    purchase_price: float = Field(default=0, ge=0, le=1e11)
+    selling_price: float = Field(default=0, ge=0, le=1e11)
+    quantity: float | None = Field(default=None, ge=0, le=1e9)
+    stock: float | None = Field(default=None, ge=0, le=1e9)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class ProductOut(ProductIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    profit_per_unit: float = 0
+    margin_pct: float = 0

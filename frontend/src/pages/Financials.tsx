@@ -252,8 +252,8 @@ export default function Financials() {
                     <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
                     <Tooltip formatter={(v) => inr(Number(v))} />
                     <Legend />
-                    <Bar dataKey="revenue" fill="#16a34a" radius={[6, 6, 0, 0]} name={t('financials.monthly_revenue')} />
-                    <Bar dataKey="profit" fill="#f59e0b" radius={[6, 6, 0, 0]} name={t('financials.net_profit')} />
+                    <Bar dataKey="revenue" fill="var(--chart-1)" radius={[6, 6, 0, 0]} name={t('financials.monthly_revenue')} />
+                    <Bar dataKey="profit" fill="var(--chart-3)" radius={[6, 6, 0, 0]} name={t('financials.net_profit')} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -371,11 +371,11 @@ export default function Financials() {
                     <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
                     <Tooltip formatter={(v) => inr(Number(v))} />
                     <Legend />
-                    <Line type="monotone" dataKey="closing_cash" stroke="#16a34a" strokeWidth={2}
+                    <Line type="monotone" dataKey="closing_cash" stroke="var(--chart-1)" strokeWidth={2}
                           name={t('financials.closing')} dot={false} />
-                    <Line type="monotone" dataKey="cash_inflow" stroke="#0ea5e9" strokeWidth={1.5}
+                    <Line type="monotone" dataKey="cash_inflow" stroke="var(--chart-4)" strokeWidth={1.5}
                           name={t('financials.inflow')} dot={false} />
-                    <Line type="monotone" dataKey="cash_outflow" stroke="#dc2626" strokeWidth={1.5}
+                    <Line type="monotone" dataKey="cash_outflow" stroke="var(--chart-5)" strokeWidth={1.5}
                           name={t('financials.outflow')} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>

@@ -160,6 +160,25 @@ class TestOrchestratorToolFlow:
         assert "RECENT CONVERSATION" in seen["system"]
         assert "earlier question" in seen["system"]
 
+    def test_stream_history_in_prompt(self, db_session, monkeypatch):
+        """Streaming path must include conversation history like the regular path."""
+        b = make_business(db_session)
+        seen = {}
+
+        class FakeStreamProvider:
+            def chat_stream(self, *a, **k):
+                # Capture the system prompt at call time
+                seen["system"] = a[0] if a else k.get("system", "")
+                yield '{"summary": "ok", "confidence": 0.5}'
+
+        monkeypatch.setattr(orch, "stream_chat", FakeStreamProvider().chat_stream)
+        events = list(orch.advisor_chat_stream(
+            db_session, b, None, "follow-up",
+            history=[{"role": "user", "content": "earlier question"}]))
+        assert events  # stream completed
+        assert "RECENT CONVERSATION" in seen["system"]
+        assert "earlier question" in seen["system"]
+
     def test_fallback_surfaces_tool_numbers(self, db_session, monkeypatch):
         """If the LLM dies after the tool ran, the user still gets the numbers."""
         b = make_business(db_session)
@@ -191,7 +210,7 @@ class TestFailureHandling:
                 calls["n"] += 1
                 raise RuntimeError("HTTP 429 too many requests")
 
-        monkeypatch.setattr("app.ai.providers.get_provider", lambda: FakeProvider())
+        monkeypatch.setattr("app.ai.providers._provider_chain", lambda: [("fake", FakeProvider())])
         result = orch.generate_structured("s", "u", purpose="t")
         assert result == {}
         assert calls["n"] == 1  # no second attempt
@@ -207,7 +226,7 @@ class TestFailureHandling:
                 yield "partial"
                 raise httpx.ConnectError("connection dropped")
 
-        monkeypatch.setattr("app.ai.providers.get_provider", lambda: BrokenProvider())
+        monkeypatch.setattr("app.ai.providers._provider_chain", lambda: [("fake", BrokenProvider())])
         gen = stream_chat("s", "u", purpose="t")
         assert next(gen) == "partial"
         with pytest.raises(AIError):
@@ -237,7 +256,7 @@ class TestFailureHandling:
             def chat(self, system, user, temperature=0.2, max_tokens=1500):
                 raise TimeoutError("timed out")
 
-        monkeypatch.setattr("app.ai.providers.get_provider", lambda: FakeProvider())
+        monkeypatch.setattr("app.ai.providers._provider_chain", lambda: [("fake", FakeProvider())])
         assert orch.generate_structured("s", "u", purpose="t") == {}
 
     def test_invalid_json_retries_then_fallback(self, monkeypatch):
@@ -251,6 +270,6 @@ class TestFailureHandling:
                 calls["n"] += 1
                 return "not json at all"
 
-        monkeypatch.setattr("app.ai.providers.get_provider", lambda: FakeProvider())
+        monkeypatch.setattr("app.ai.providers._provider_chain", lambda: [("fake", FakeProvider())])
         assert orch.generate_structured("s", "u", purpose="t") == {}
         assert calls["n"] == 2  # exactly one retry

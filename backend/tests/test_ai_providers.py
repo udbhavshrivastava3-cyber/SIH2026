@@ -49,6 +49,11 @@ class TestSalvageTruncatedJson:
             salvage_truncated_json("no braces here")
 
 
+def _patch_chain(monkeypatch, providers):
+    """Patch the provider chain seam (name, provider) pairs used by the failover."""
+    monkeypatch.setattr(prov, "_provider_chain", lambda: providers)
+
+
 class TestGenerateStructured:
     def test_success(self, monkeypatch):
         class FakeProvider:
@@ -58,8 +63,7 @@ class TestGenerateStructured:
             def chat(self, system, user, temperature=0.2, max_tokens=1500):
                 return '{"summary": "ok", "confidence": 0.9}'
 
-        monkeypatch.setattr(prov, "get_provider", lambda: FakeProvider())
-        # bypass DB logging errors gracefully (SQLite test db exists via conftest)
+        _patch_chain(monkeypatch, [("fake", FakeProvider())])
         result = generate_structured("sys", "user", purpose="test")
         assert result["summary"] == "ok"
 
@@ -74,16 +78,13 @@ class TestGenerateStructured:
                 calls["n"] += 1
                 return "this is not json"
 
-        monkeypatch.setattr(prov, "get_provider", lambda: FakeProvider())
+        _patch_chain(monkeypatch, [("fake", FakeProvider())])
         result = generate_structured("sys", "user", purpose="test")
         assert result == {}
         assert calls["n"] == 2  # retried once
 
     def test_provider_failure_returns_empty(self, monkeypatch):
-        def boom():
-            raise AIError("no key")
-
-        monkeypatch.setattr(prov, "get_provider", boom)
+        _patch_chain(monkeypatch, [])  # no provider ready -> empty fallback
         result = generate_structured("sys", "user", purpose="test")
         assert result == {}
 
@@ -95,7 +96,7 @@ class TestGenerateStructured:
             def chat(self, system, user, temperature=0.2, max_tokens=1500):
                 raise TimeoutError("timed out")
 
-        monkeypatch.setattr(prov, "get_provider", lambda: FakeProvider())
+        _patch_chain(monkeypatch, [("fake", FakeProvider())])
         assert generate_structured("sys", "user", purpose="test") == {}
 
 

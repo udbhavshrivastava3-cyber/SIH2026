@@ -15,6 +15,7 @@ interface Msg {
   opportunities?: string[]
   sources?: { title: string; score: number }[]
   ai_unavailable?: boolean
+  rate_limited?: boolean
   confidence?: number
 }
 
@@ -127,6 +128,7 @@ export default function Advisor() {
               opportunities: finalMsg.opportunities ?? [],
               sources: finalMsg.sources ?? [],
               ai_unavailable: finalMsg.ai_unavailable,
+              rate_limited: finalMsg.rate_limited,
               confidence: finalMsg.confidence,
             })
             done = true
@@ -162,6 +164,7 @@ export default function Advisor() {
         opportunities: data.opportunities || [],
         sources: data.sources || [],
         ai_unavailable: data.ai_unavailable,
+        rate_limited: data.rate_limited,
         confidence: data.confidence,
       })
     } catch (err) {
@@ -229,7 +232,9 @@ export default function Advisor() {
                 : 'bg-card border border-border rounded-bl-sm'
             }`}>
               {m.role === 'assistant' && m.ai_unavailable && (
-                <div className="mb-1 chip bg-amber-100 text-amber-700">{t('advisor.ai_unavailable')}</div>
+                <div className={`mb-1 chip ${m.rate_limited ? 'bg-saffron-500/15 text-saffron-600 dark:text-saffron-400' : 'bg-amber-100 text-amber-700'}`}>
+                  {m.rate_limited ? t('advisor.rate_limited') : t('advisor.ai_unavailable')}
+                </div>
               )}
               <p className="whitespace-pre-wrap">{m.summary}</p>
 

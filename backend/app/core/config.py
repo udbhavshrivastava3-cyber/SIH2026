@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # AI provider config
-    llm_provider: str = ""  # openai|anthropic|groq|openrouter|ollama|gemini
+    llm_provider: str = ""  # openai|anthropic|groq|openrouter|agentrouter|ollama|gemini
     chat_model: str = ""
     analysis_model: str = ""
     embedding_model: str = ""
@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     anthropic_api_key: str = ""
     openrouter_api_key: str = ""
+    openrouter_model: str = ""  # OpenRouter slugs differ from provider-native names
+    agentrouter_api_key: str = ""
+    agentrouter_model: str = ""  # AgentRouter model list is dynamic (see agentrouter.org/pricing)
     ollama_host: str = "http://localhost:11434"
     gemini_api_key: str = ""
 

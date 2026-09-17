@@ -73,6 +73,42 @@ def build_business_context(business, financial_result: dict | None, loan: dict |
     return "\n".join(lines)
 
 
+# Cheap client-side filter: greetings and pure chit-chat can never need a
+# what-if/cashflow calculation, so we skip the tool-routing LLM round entirely
+# for them. This saves free-tier quota on the most common non-questions.
+import re as _re
+
+_SKIP_TOOL_PATTERNS = _re.compile(
+    r"^(hi+|hello+|hey+|namaste|namaskar|namaskaram|thanks?|thank you|thankyou|"
+    r"dhanyavad|dhanyawad|shukriya|ok(a)?y?|bye|alvida|good (morning|afternoon|evening|day))"
+    r"[\s!.,\u0964\u0965-]*$",
+    _re.IGNORECASE,
+)
+
+# Anything suggesting arithmetic/forecast intent must ALWAYS go through
+# routing, so the deterministic engine keeps doing all the math.
+_CALC_HINT = _re.compile(
+    r"\d|what if|how much|how many|calculate|break.?even|forecast|cash ?flow|"
+    r"payback|roi\b|sell|units|price|margin|funding|eligib",
+    _re.IGNORECASE,
+)
+
+
+def _skip_tool_routing(question: str) -> bool:
+    """True only for pure greetings/chit-chat — never for calculation questions.
+
+    Conservative by design: anything that might need a what-if/forecast (digits,
+    'what if', 'how much', selling/price words…) still goes through routing so
+    the deterministic-tools guarantee is never weakened.
+    """
+    q = (question or "").strip()
+    if not q or len(q) > 60:
+        return False
+    if _CALC_HINT.search(q):
+        return False
+    return bool(_SKIP_TOOL_PATTERNS.search(q))
+
+
 def _run_tool_round(db: Session, business, question: str) -> tuple[dict | None, str]:
     """Ask the LLM whether a calculation tool is needed, run it deterministically.
 
@@ -81,6 +117,10 @@ def _run_tool_round(db: Session, business, question: str) -> tuple[dict | None, 
     turn then answers using the tool result as authoritative facts.
     """
     from app.financial.engine import compute_financials
+
+    # Simple/advice questions never need the routing round — skip it.
+    if _skip_tool_routing(question):
+        return None, ""
 
     # Tool calls are best-effort: any failure here (no DB row yet, lightweight
     # test doubles, transient errors) must degrade to a normal LLM answer.
@@ -118,8 +158,33 @@ def _tool_context_block(tool_result: dict) -> str:
             f"do not recompute):\n{json.dumps(tool_result, default=str)}")
 
 
-def _fallback_answer(question: str) -> dict:
-    """Safe answer when the LLM is unavailable. Honest and useful."""
+def _fallback_answer(question: str, error: str | None = None) -> dict:
+    """Safe answer when the LLM is unavailable. Honest and useful.
+
+    When the failure is quota exhaustion (429), say so plainly and ask the user
+    to retry shortly instead of the generic 'AI unavailable' message.
+    """
+    is_rate_limit = bool(error) and (
+        "429" in error or "rate limit" in error.lower() or "quota" in error.lower()
+    )
+    if is_rate_limit:
+        return {
+            "summary": (
+                "The AI advisor has hit its usage limit for this minute. "
+                "Everything else in the app still works — please ask again in a minute."
+            ),
+            "opportunities": [],
+            "risks": [],
+            "recommendations": [
+                "Wait about a minute and send your question again.",
+                "Check your Dashboard for engine-computed financials — they work without AI.",
+            ],
+            "assumptions": [],
+            "confidence": 0.0,
+            "ai_unavailable": True,
+            "rate_limited": True,
+            "fact_type": "FACT",
+        }
     return {
         "summary": (
             "The AI advisor is unavailable right now, so I cannot generate new advice. "
@@ -192,10 +257,12 @@ def advisor_chat(db: Session, business, financial_result: dict | None, question:
     system, user, sources = _advisor_prompt(db, business, financial_result, question,
                                             language, loan, history=history,
                                             tool_result=tool_result)
-    result = generate_structured(system, user, purpose="advisor_chat", user_id=user_id)
+    last_error: list[str] = []
+    result = generate_structured(system, user, purpose="advisor_chat", user_id=user_id,
+                                 on_error=last_error.append)
 
     if not result:
-        fb = _fallback_answer(question)
+        fb = _fallback_answer(question, error=last_error[0] if last_error else None)
         if tool_result:
             # The calculation already succeeded — surface the deterministic
             # numbers instead of a generic apology.
@@ -238,7 +305,8 @@ def advisor_chat_stream(db: Session, business, financial_result: dict | None, qu
     """
     tool_result, _ = _run_tool_round(db, business, question)
     system, user, sources = _advisor_prompt(db, business, financial_result, question,
-                                            language, loan, tool_result=tool_result)
+                                            language, loan, history=history,
+                                            tool_result=tool_result)
 
     yield f"event: meta\ndata: {json.dumps({'sources': sources})}\n\n"
 
@@ -304,6 +372,8 @@ def advisor_chat_stream(db: Session, business, financial_result: dict | None, qu
             "ai_unavailable": result.get("ai_unavailable", True),
             "fallback": True,
         }
+        if result.get("rate_limited"):
+            final["rate_limited"] = True
         # Re-emit the fallback answer as a single delta so the user sees the text.
         yield f"event: delta\ndata: {json.dumps({'text': final['summary']})}\n\n"
 

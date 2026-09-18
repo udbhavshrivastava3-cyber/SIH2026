@@ -4,9 +4,12 @@ STAGES = ("IDEA", "STARTING", "EXISTING", "EXPANSION", "STRUGGLING")
 
 
 class OnboardingIn(BaseModel):
-    # When provided and owned by the user, updates that business instead of the
-    # primary one (multi-business support). When omitted, keeps legacy behaviour.
+    # Multi-business support. Field presence matters:
+    # - omitted  -> legacy behaviour (update the user's first business)
+    # - N -> update that owned business
+    # - null -> force CREATE a new business ("Add New Business" flow)
     business_id: int | None = None
+    business_id_provided: bool = False
     name: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=2000)
     stage: str = Field(pattern="^(IDEA|STARTING|EXISTING|EXPANSION|STRUGGLING)$")

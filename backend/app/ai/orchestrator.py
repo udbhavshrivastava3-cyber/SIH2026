@@ -40,8 +40,14 @@ def _wrap_user(text: str) -> str:
     return f"<user_input>\n{text}\n</user_input>"
 
 
-def build_business_context(business, financial_result: dict | None, loan: dict | None = None) -> str:
-    """Compact factual context string about the user's business."""
+def build_business_context(business, financial_result: dict | None, loan: dict | None = None,
+                           db: Session | None = None) -> str:
+    """Compact factual context string about the user's business.
+
+    When db is provided, raw-material and location data for THIS business are
+    included so the advisor can answer material-cost and location questions
+    from recorded data only (never invented).
+    """
     lines = [
         f"Business name: {business.name}",
         f"Stage: {business.stage}",
@@ -57,6 +63,41 @@ def build_business_context(business, financial_result: dict | None, loan: dict |
         f"Goals: {business.goals or 'none stated'}",
         f"Funding requirement: Rs.{business.funding_requirement or 0}",
     ]
+
+    # Raw-material facts (user-recorded prices only; UNAVAILABLE stays explicit)
+    if db is not None:
+        try:
+            from app.services.raw_materials import materials_summary
+            ms = materials_summary(db, business)
+            if ms["materials_count"]:
+                lines.append("RAW MATERIALS (user-entered prices; totals exclude unpriced items):")
+                for m in ms["materials"][:15]:
+                    price_txt = (f"Rs.{m['price']}/{m['price_unit']}"
+                                 if m["price"] is not None else "price unavailable")
+                    qty = f"{m['monthly_quantity']:g} {m['unit']}/month" if m["monthly_quantity"] else "quantity not set"
+                    cost = f"Rs.{m['monthly_cost']}/month" if m["monthly_cost"] is not None else "cost unknown"
+                    lines.append(f"  - {m['name']}: {price_txt}, {qty}, {cost} [{m['data_label']}]")
+                lines.append(f"  - TOTAL monthly material cost: Rs.{ms['total_monthly_cost']}")
+                if ms.get("top_cost_material"):
+                    t = ms["top_cost_material"]
+                    lines.append(f"  - Highest-cost material: {t['name']} (Rs.{t['monthly_cost']}, "
+                                 f"{t['share_pct']}% of material cost)")
+        except Exception:  # noqa: BLE001 — context must never break the chat
+            logger.warning("raw-material context failed", exc_info=True)
+
+        try:
+            from app.models import LocationCandidate
+            from app.services.location_opportunity import score_location
+            locs = (db.query(LocationCandidate)
+                    .filter(LocationCandidate.business_id == business.id).all())
+            if locs:
+                lines.append("CANDIDATE LOCATIONS (scores from user-recorded factors only):")
+                for l in locs[:5]:
+                    a = score_location(db, business, l)
+                    lines.append(f"  - {l.label}: opportunity {a['score']}/100; "
+                                 + " ".join(a["why"]))
+        except Exception:  # noqa: BLE001
+            logger.warning("location context failed", exc_info=True)
     if financial_result:
         lines.append("DETERMINISTIC FINANCIAL FACTS (engine-computed; do not recompute):")
         for k in ("monthly_revenue", "fixed_costs", "variable_costs", "net_profit", "profit_margin",
@@ -214,7 +255,7 @@ def _advisor_prompt(db: Session, business, financial_result: dict | None, questi
     except Exception:  # noqa: BLE001
         logger.warning("RAG retrieval failed", exc_info=True)
 
-    context = build_business_context(business, financial_result, loan)
+    context = build_business_context(business, financial_result, loan, db=db)
     rag_block = "\n\n".join(
         f"[Source: {s['title']}] {s['content'][:600]}" for s in sources
     ) or "No knowledge base matches found."

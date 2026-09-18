@@ -15,6 +15,14 @@ from app.models.analysis import (
     GovernmentScheme,
     SchemeSource,
 )
+from app.models.raw_material import (
+    RawMaterial,
+    RawMaterialPrice,
+    Supplier,
+    LocationCandidate,
+    LocationMaterialPrice,
+    LocationAnalysis,
+)
 from app.models.ai import (
     Conversation,
     Message,
@@ -43,6 +51,12 @@ __all__ = [
     "ActionPlanItem",
     "GovernmentScheme",
     "SchemeSource",
+    "RawMaterial",
+    "RawMaterialPrice",
+    "Supplier",
+    "LocationCandidate",
+    "LocationMaterialPrice",
+    "LocationAnalysis",
     "Conversation",
     "Message",
     "KnowledgeDocument",

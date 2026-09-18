@@ -29,8 +29,15 @@ def _risk(category, title, probability, impact, explanation, mitigation, basis="
     }
 
 
-def build_risk_assessment(business, financial_result: dict | None) -> list[dict]:
-    """Derive risks from real user inputs + deterministic financial results."""
+def build_risk_assessment(business, financial_result: dict | None,
+                          materials_summary: dict | None = None,
+                          location_analyses: list[dict] | None = None) -> list[dict]:
+    """Derive risks from real user inputs + deterministic financial results.
+
+    materials_summary / location_analyses are optional outputs from the
+    raw-materials and location services; when present they enable
+    RAW_MATERIAL and LOCATION risk categories — always from recorded data.
+    """
     risks: list[dict] = []
 
     stage = (business.stage or "IDEA").upper()
@@ -151,6 +158,70 @@ def build_risk_assessment(business, financial_result: dict | None) -> list[dict]
             "Train one family member as backup for daily operations.",
             "REAL DATA",
         ))
+
+    # --- Raw material price risk (only from recorded prices/history) ---
+    if materials_summary and materials_summary.get("has_priced_data"):
+        top = materials_summary.get("top_cost_material")
+        if top and top.get("share_pct") is not None and top["share_pct"] >= 40:
+            risks.append(_risk(
+                "RAW_MATERIAL", f"Heavy dependence on one material: {top['name']}",
+                4, 4,
+                f"{top['name']} is {top['share_pct']}% of your monthly material cost "
+                f"(₹{top['monthly_cost']:,.0f}). A price spike there hits the whole business.",
+                "Compare 3 suppliers for this material and agree a fixed monthly rate if possible.",
+                "REAL DATA",
+            ))
+        # Historical volatility: any material that rose >10% between its last two
+        # recorded prices is a real, observed increase — not an estimate.
+        risers = []
+        for row in materials_summary.get("materials", []):
+            chg = row.get("price_change_pct")
+            if chg is not None and chg > 10:
+                risers.append(f"{row['name']} (+{chg}%)")
+        if risers:
+            risks.append(_risk(
+                "RAW_MATERIAL", "Raw material prices rising (recorded history)",
+                4, 3,
+                "Your own price records show increases: " + ", ".join(risers[:3]) + ".",
+                "Buy non-perishables in bulk before further increases; renegotiate with suppliers.",
+                "REAL DATA",
+            ))
+        unpriced = materials_summary.get("unpriced_count", 0)
+        if unpriced:
+            risks.append(_risk(
+                "RAW_MATERIAL", f"{unpriced} raw material(s) without price data",
+                3, 2,
+                f"{unpriced} tracked material(s) have no recorded price, so your real "
+                "material cost may be higher than calculated.",
+                "Enter local prices for all materials on the Materials page for accurate financials.",
+                "REAL DATA",
+            ))
+
+    # --- Location risk (only from recorded candidate data) ---
+    if location_analyses:
+        scored = [a for a in location_analyses if a.get("score") is not None]
+        if scored:
+            worst = min(scored, key=lambda a: a["score"])
+            if worst["score"] < 50:
+                risks.append(_risk(
+                    "LOCATION", f"Weak opportunity at {worst['label']}",
+                    3, 3,
+                    f"{worst['label']} scores {worst['score']}/100 on the factors you recorded "
+                    "(demand, competition, costs).",
+                    "Compare candidate locations and favour the higher-scoring factors you can verify.",
+                    "REAL DATA",
+                ))
+            # Missing-data risk: candidate list exists but factors are gaps
+            thin = [a for a in scored if a.get("scored_components", 0) < a.get("total_components", 6) * 0.5]
+            if thin:
+                risks.append(_risk(
+                    "LOCATION", "Location analysis has many data gaps",
+                    3, 2,
+                    f"{len(thin)} candidate location(s) are missing observations for more than "
+                    "half the scoring factors — scores rest on little evidence.",
+                    "Visit each location and record demand, competition, rent and supplier access.",
+                    "REAL DATA",
+                ))
 
     # --- Seasonality risk ---
     seasonal_categories = ("food processing", "agriculture", "dairy", "handicraft", "textile", "tailoring")

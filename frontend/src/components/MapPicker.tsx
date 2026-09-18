@@ -16,6 +16,8 @@ export interface MapMarker {
   label: string
   /** Visual distinction: business (primary) vs competitors (default). */
   kind?: 'primary' | 'competitor' | 'picked'
+  /** Optional identifier reported back via onMarkerClick. */
+  id?: number | string
 }
 
 /**
@@ -36,6 +38,7 @@ export default function MapPicker({
   markers = [],
   height = 320,
   showLocateMe = true,
+  onMarkerClick,
 }: {
   lat?: number | null
   lon?: number | null
@@ -44,6 +47,8 @@ export default function MapPicker({
   markers?: MapMarker[]
   height?: number
   showLocateMe?: boolean
+  /** Optional: called when a marker pin is clicked (marker selection UX). */
+  onMarkerClick?: (id: number | string) => void
 }) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -57,6 +62,10 @@ export default function MapPicker({
   useEffect(() => {
     onPickRef.current = onPick
   }, [onPick])
+  const onMarkerClickRef = useRef(onMarkerClick)
+  useEffect(() => {
+    onMarkerClickRef.current = onMarkerClick
+  }, [onMarkerClick])
 
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<GeoResult[]>([])
@@ -125,7 +134,7 @@ export default function MapPicker({
     const map = mapRef.current
     const nextKeys = new Set<string>()
 
-    const upsert = (key: string, mLat: number, mLon: number, label: string, kind?: string) => {
+    const upsert = (key: string, mLat: number, mLon: number, label: string, kind?: string, id?: number | string) => {
       nextKeys.add(key)
       const existing = markerRefs.current.get(key)
       if (existing) {
@@ -147,6 +156,9 @@ export default function MapPicker({
       })
       const marker = L.marker([mLat, mLon], { icon }).addTo(map)
       marker.bindTooltip(label, { direction: 'top', offset: [0, -30] })
+      if (id !== undefined) {
+        marker.on('click', () => onMarkerClickRef.current?.(id))
+      }
       markerRefs.current.set(key, marker)
     }
 
@@ -161,7 +173,7 @@ export default function MapPicker({
     }
 
     for (const mk of markers) {
-      upsert(`${mk.lat.toFixed(5)},${mk.lon.toFixed(5)}`, mk.lat, mk.lon, mk.label, mk.kind)
+      upsert(`${mk.lat.toFixed(5)},${mk.lon.toFixed(5)}`, mk.lat, mk.lon, mk.label, mk.kind, mk.id)
     }
 
     // Remove stale markers (e.g. deleted competitors)
@@ -171,7 +183,7 @@ export default function MapPicker({
         markerRefs.current.delete(key)
       }
     }
-  }, [ready, lat, lon, markers, t])
+  }, [ready, lat, lon, markers, t]) // eslint-disable-line react-hooks/exhaustive-deps -- onMarkerClick is read via ref
 
   const search = useCallback(async () => {
     const q = query.trim()

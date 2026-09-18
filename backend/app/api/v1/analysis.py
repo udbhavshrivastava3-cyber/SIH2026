@@ -14,6 +14,8 @@ from app.services.scoring import compute_business_health, compute_loan_readiness
 from app.services.market_analysis import build_market_context, build_swot, compute_market_opportunity
 from app.services.scheme_engine import match_schemes
 from app.services.action_plan import generate_action_plan
+from app.services.raw_materials import materials_summary
+from app.services.location_opportunity import score_location
 from app.core.cache import cached_analysis
 
 router = APIRouter(prefix="/business/{business_id}", tags=["analysis"])
@@ -97,7 +99,19 @@ def competitor_price(payload: dict, business=Depends(get_user_business), db: Ses
 @cached_analysis("risks", ttl=600)
 def risks(business=Depends(get_user_business), db: Session = Depends(get_db)):
     fin = _fresh_financials(db, business)
-    risk_list = build_risk_assessment(business, fin)
+    # Optional context for RAW_MATERIAL / LOCATION risk categories (real data only).
+    try:
+        mat = materials_summary(db, business) if business.id else None
+    except Exception:  # noqa: BLE001 — context must never break the risks endpoint
+        mat = None
+    loc_analyses = []
+    try:
+        from app.models import LocationCandidate
+        locs = db.query(LocationCandidate).filter(LocationCandidate.business_id == business.id).all()
+        loc_analyses = [score_location(db, business, l) for l in locs]
+    except Exception:  # noqa: BLE001
+        loc_analyses = []
+    risk_list = build_risk_assessment(business, fin, mat, loc_analyses)
 
     # persist snapshot
     db.query(RiskItem).filter(RiskItem.business_id == business.id).delete()

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard, Store, MessageCircle, Calculator, Store as MarketIcon,
   Award, AlertTriangle, ListChecks, FileText, IndianRupee, Menu, X, Search,
-  LifeBuoy, User,
+  LifeBuoy, User, Boxes, MapPinned,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import BusinessSwitcher from '../components/BusinessSwitcher'
@@ -18,7 +18,9 @@ const navItems = [
   { to: '/', key: 'dashboard', icon: LayoutDashboard },
   { to: '/business', key: 'business', icon: Store },
   { to: '/financials', key: 'financials', icon: Calculator },
+  { to: '/materials', key: 'materials', icon: Boxes },
   { to: '/market', key: 'market', icon: MarketIcon },
+  { to: '/locations', key: 'locations', icon: MapPinned },
   { to: '/prices', key: 'prices', icon: IndianRupee },
   { to: '/schemes', key: 'schemes', icon: Award },
   { to: '/risks', key: 'risks', icon: AlertTriangle },
@@ -46,7 +48,9 @@ export default function Layout() {
     { to: '/', keys: ['dashboard', 'health', 'score'] },
     { to: '/business', keys: ['business', 'onboarding'] },
     { to: '/financials', keys: ['financials', 'cash', 'profit', 'revenue', 'loan'] },
+    { to: '/materials', keys: ['material', 'raw', 'supplier'] },
     { to: '/market', keys: ['market', 'competitor', 'swot'] },
+    { to: '/locations', keys: ['location', 'map', 'opportunity'] },
     { to: '/prices', keys: ['price', 'product', 'margin'] },
     { to: '/schemes', keys: ['scheme', 'government', 'subsidy', 'loan'] },
     { to: '/risks', keys: ['risk', 'threat'] },

@@ -14,6 +14,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Financials = lazy(() => import('./pages/Financials'))
 const Market = lazy(() => import('./pages/Market'))
 const Prices = lazy(() => import('./pages/Prices'))
+const Materials = lazy(() => import('./pages/Materials'))
+const Locations = lazy(() => import('./pages/Locations'))
 const Schemes = lazy(() => import('./pages/Schemes'))
 const Risks = lazy(() => import('./pages/Risks'))
 const ActionPlan = lazy(() => import('./pages/ActionPlan'))
@@ -87,10 +89,12 @@ export default function App() {
               </RequireBusiness>
             }
           />
-          {[
+          {          [
             'financials',
             'market',
             'prices',
+            'materials',
+            'locations',
             'schemes',
             'risks',
             'action-plan',
@@ -129,6 +133,8 @@ const lazyPages: Record<string, JSX.Element> = {
   financials: <Financials />,
   market: <Market />,
   prices: <Prices />,
+  materials: <Materials />,
+  locations: <Locations />,
   schemes: <Schemes />,
   risks: <Risks />,
   'action-plan': <ActionPlan />,

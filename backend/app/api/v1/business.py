@@ -43,16 +43,22 @@ def list_businesses(user: User = Depends(get_current_user), db: Session = Depend
 @router.post("/onboarding", response_model=BusinessOut)
 def create_or_update_business(payload: OnboardingIn, user: User = Depends(get_current_user),
                               db: Session = Depends(get_db)):
-    """Upsert the user's business from the onboarding wizard."""
+    """Upsert the user's business from the onboarding wizard.
+
+    business_id semantics (see OnboardingIn): omitted = legacy first-business
+    update; explicit id = update that owned business; explicit null = CREATE.
+    """
     business = None
-    if payload.business_id:
+    if payload.business_id_provided and payload.business_id is None:
+        pass  # "Add new business" — skip the fallback so a new row is created
+    elif payload.business_id:
         candidate = db.get(Business, payload.business_id)
         if candidate is not None and candidate.owner_id == user.id:
             business = candidate
-    if business is None:
+    if business is None and not payload.business_id_provided:
         business = db.query(Business).filter(Business.owner_id == user.id).first()
 
-    extra = payload.model_dump(exclude={"business_id", "documents", "registrations", "existing_debt"})
+    extra = payload.model_dump(exclude={"business_id", "business_id_provided", "documents", "registrations", "existing_debt"})
     extra_json = {
         "documents": payload.documents or {},
         "registrations": payload.registrations or [],

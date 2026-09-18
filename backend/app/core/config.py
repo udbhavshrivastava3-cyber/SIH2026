@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     ollama_host: str = "http://localhost:11434"
     gemini_api_key: str = ""
 
+    # Live commodity price feed (data.gov.in / Agmarknet). Falls back to the
+    # public sample key when unset; set your own key for production quotas.
+    govdata_api_key: str = ""
+
     model_config = {"env_file": ".env", "extra": "ignore"}
 
     @property

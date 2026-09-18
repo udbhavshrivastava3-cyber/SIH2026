@@ -127,7 +127,10 @@ export default function Onboarding() {
     try {
       await api.post('/business/onboarding', {
         ...form,
+        // editId is the single source of truth: an id updates that business;
+        // explicit null (with the marker) forces CREATE — "Add New Business".
         business_id: editId,
+        business_id_provided: true,
         name: form.name.trim(),
         stage: form.stage,
         category_id: form.category_id,
